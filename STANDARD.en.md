@@ -1,0 +1,410 @@
+# Agentic Runtime Contracts · Five Runtime Proposals (v0.8)
+
+[中文](STANDARD.md) ｜ **English**
+
+> **Agentic OS can run now. But "what makes it trustworthy after it runs" — nobody has systematically written that down.**
+
+**Version**: v0.8 (proposal) · **Data as of**: 2026-12-02 (session running continuously for **three-plus months**) · **License**: MIT
+> ⚠️ **Data updates with the repo** — "uptime" and "incident density" are computed as of this document's update date; they are not frozen.
+
+---
+
+## One line: why us (**read this first**)
+
+> **A handful of sessions**, running for **three-plus months** (2026-08-30 → 2026-12-02) — all five contracts below come from **first-hand incident records** of those sessions.
+
+---
+
+## Who we are: sedimented history, not architecture design
+
+> **This is the most fundamental difference between this document and most "standards proposals".**
+
+| Conventional architecture / design camp | Us |
+|---|---|
+| Starts from **"how it should be"** | Starts from **"what broke, and how we fixed it"** |
+| **Architecture diagrams / design docs** | **Incident records / fix records** |
+| **Benchmarks / controlled experiments** | **Uptime / continuous observation** |
+| **Standard clauses** | **Experience checklist** |
+| **Standards seat** | **Proposal seat** |
+
+> **We did not derive these five from an architecture design; we "lived them out" over three-plus months of running.**
+> ⇒ **So the "validation" in this document is history, not benchmarking** — **"did it happen again afterwards" is more convincing than "sampling pass rate".**
+
+---
+
+## Three things we cannot do (**read this before the five**)
+
+| # | What we cannot do | See |
+|---|---|---|
+| **1** | **We cannot make logs "immutable"** — append-only can still be rewritten; all we can promise is "tampering will be detected" | §3.2, note under 3.2 |
+| **2** | **Of the 46 issues found in September, how many were new vs. pre-existing — we did not split that out** | §7.2 note |
+| **3** | **We only claim "checkable", not "recomputable"** — negative assertions cannot be recomputed | §7.3 |
+
+> **Admit what we cannot do first, then say what we can** — that is how to read this document.
+
+---
+
+## 1. The five contracts (**we keep our own words — and say so**)
+
+> ⚠️ **These five words are our language, not a map onto industry-standard terms.**
+> Industry readers may try to map them to `syslog` / `auditd` / `HA` — **those mappings are not accurate**, and we do not pretend they are.
+
+| # | Our word | One line | Our mechanism (maps onto OS concepts) |
+|---|---|---|---|
+| **1** | **Discipline** | **Bind validation to the object, not to the door** | Boundary + detectable violations (≈ SELinux AVC / seccomp records) |
+| **2** | **Log** | **Never "cannot be changed" — only "changes will be found"** | append-only + write validation + tamper detection (≈ journal checksum / hash chain) |
+| **3** | **Continuity** | **After the move, the target product must accept it — that's what "moved" means** | state exportable + equivalent after migration (≈ disk format upgrade / forward compat) |
+| **4** | **Recovery** | **Fail outright rather than silently half-succeed** | crash consistency + history intact (≈ fsck / WAL replay) |
+| **5** | **Audit** | **Verifying yourself does not count as verification** | results independently recomputable (≈ reproducible tests / regression baseline) |
+
+---
+
+## Boundary statement: what we are not (**read after the five**)
+
+> **We are not a standards body; this is the proposal seat, not the standards seat.**
+>
+> - This is a **"lessons-from-the-trenches report + sedimented experience"**, not a mandatory spec, and we do not claim universality.
+> - Each of the five contracts **maps to an incident we actually hit**; **each comes with "what happened after"** (running results, not benchmarks).
+> - The posture is **"report how we survived"**, not **"teach others how to live"**.
+> - If it's useful, take it; if you disagree, we welcome the challenge.
+
+---
+
+## 2. Discipline
+
+### 2.1 Definition
+The runtime must have **explicit boundaries**: who can do what, how far, and what happens on violation.
+**A boundary is not an "allow list"; it is "violations are detectable".**
+
+### 2.2 Criteria (MUST + minimal decidable check)
+| # | MUST | Minimal decidable check |
+|---|---|---|
+| **1** | Every capability has an explicit boundary | List capabilities, mark each "allowed / not allowed" |
+| **2** | **Bind the boundary to the "object", not the "entry point"** | For the same object, check **all write paths** validate (one that doesn't ⇒ fail) |
+| **3** | Violation attempts are recorded | "violation rejected" is findable in the log |
+| **4** | **Capability-probe failure must "degrade + visibly warn", not throw and block** | Simulate host capability missing ⇒ should degrade and warn, ⛔ not fail to start |
+| **4b** | ⭐ **Counter-example must go red** | Construct a violating call ⇒ **must be rejected and logged**; if not ⇒ the criterion does not hold |
+| **5** | **Default off + allowlist** (not listed ⇒ no action, no session read, zero I/O) | Check default config: with no allowlist, is it **really zero I/O** |
+| **6** | **Three hard pre-write checks** | ① **target must be the current session itself** (no writing to others) ② **must not shadow real user turns** (by role) ③ **write position must be before the last record** (`n-1`, prevents tail misalignment); any violation ⇒ **refuse write + persist an alert** |
+
+> **Criterion 4 comes from our own measured lesson**: **"fail-loud is an infrastructure obligation, but in a plugin ecosystem it is an incident source"** — two third-party plugins failed to start the whole environment after a host upgrade because of fail-loud behavior.
+
+### 2.3 Counter-examples
+| # | Counter-example | Why it fails |
+|---|---|---|
+| **1** | Document says "do not cross the boundary" | **Self-discipline ≠ boundary** |
+| **2** | Validate at only one entry point | **A boundary effective at one entry point is no boundary** |
+| **3** | Permissions configured but no log | **Cannot find out when it breaks** |
+| **4** | Probe failure blocks startup | **One plugin's problem takes down the environment** |
+
+### 2.4 Incident (incident → fix → reusable)
+> **Incident**: the same session log had **two entry points** — the read path enforced event-shape validation (validation function had 3 call sites repo-wide, all on the read side), while **the write path validated nothing** (the only check was "can it be JSON-serialized"). A caller misspelled one field name (`ts` instead of `time`), **the write succeeded with zero errors**, and the session became **permanently unopenable**. Public-package test: **7 variants, 6 bricked**.
+> **Fix**: **bind the boundary to the object, not the entry point** — put validation in the "object layer" shared by all write paths.
+> **Reusable**: **"list every write path and confirm each validates"** — one that doesn't, and the boundary does not exist.
+
+### 2.5 What happened after (**result, not benchmark**)
+| Item | Result |
+|---|---|
+| **Fix date** | 2026-09 (public-package fix) |
+| **Since** | **Running through 2026-12-02 (three-plus months)** |
+| **Same class of incident** | **"write with zero errors destroys session" has not recurred** (**per our records**; ⚠️ **not independently recomputable by a third party**) |
+
+---
+
+## 3. Log
+
+### 3.1 Definition
+The runtime must have an **append-only record of facts**: what happened, who did it, and the result.
+**The log is the fact layer; it does not judge.**
+
+### 3.2 Criteria (MUST + minimal decidable check)
+| # | MUST | Minimal decidable check |
+|---|---|---|
+| **1** | append-only (append only, no in-place edit) | Check for any "in-place modify" write path |
+| **2** | **Changes will be found** (tamper-evident) | **Modify one record — is it detected** (hash chain / checksum) |
+| **3** | Addressable | Every record has a stable anchor (`seq` / timestamp / hash) |
+| **4** | Write validation (pre-write shape check) | A shape check exists on the write path |
+| **5** | Exportable | Others can get the complete record |
+| **6** | **seq strictly monotonic**; if not, provide a **cause classification** (old-cursor-replay / concurrent-writer / format-mix + confidence + decision rule) | ⛔ Reporting only "seq gap" is not enough; the cause is required |
+| **7** | **Dual reading before write** (in-memory lastSeq ↔ file-tail lastSeq) | Mismatch ⇒ **refuse write** |
+| **7b** | ⭐ **Counter-example must go red** | Deliberately corrupt one record ⇒ **must be detected**; if not ⇒ the criterion does not hold |
+
+### 3.3 Counter-examples
+| # | Counter-example | Why it fails |
+|---|---|---|
+| **1** | Claiming "immutable" with no detection mechanism | ⭐ **Immutability is impossible; only tamper evidence is achievable** |
+| **2** | Recording results but not process | **Not reproducible** |
+| **3** | No shape validation; you find out after corruption | **Once corrupted, permanently corrupted** |
+
+### 3.4 Incident (incident → fix → reusable)
+> **Incident**: a log field was misused — "uncached portion" was treated as "total input", making **the hit rate exceed 100%**, and the whole round's cost judgment was wrong.
+> **Fix**: **write the field semantics into the docs** ("total = cache-read + uncached"), and **every reading states its basis**.
+> **Reusable**: **"any number that is cited must state its basis"** — any cited number must state its basis (denominator / window / sampling).
+
+### 3.5 What happened after (**result**)
+| Item | Result |
+|---|---|
+| **Caliber discipline** | **Since 2026-11, all water-level / cost readings must state `W + maxTokens + denominator`** |
+| **Same class of incident** | **"uncached counted as total input" has not recurred** |
+
+---
+
+## 4. Continuity
+
+### 4.1 Definition
+The runtime's **session / task state** must be **migratable across versions and products**, and after migration it must be **real history**.
+
+### 4.2 Criteria (MUST + minimal decidable check)
+| # | MUST | Minimal decidable check |
+|---|---|---|
+| **1** | State is exportable | Exportable and independently parseable |
+| **2** | **After migration it is real history** | The target product **opens it as its own session**, not an imported attachment |
+| **3** | Migration is verifiable | **Source and target match record by record** (count + content) |
+| **4** | Do not promise what cannot be promised | Events with no counterpart ⇒ **explicitly not migrated** |
+| **4b** | ⭐ **Counter-example must go red** | Construct a "migrated but cannot run" fork ⇒ **criterion must report red** |
+| **5** | **Format carries a version** | The exported file has `formatVersion`; **no version ⇒ not migratable** |
+| **6** | **Order preserved** | After migration, records are in the original order; out of order ⇒ fail |
+| **7** | **The "not migrated" list is explicit** | Explicit list of what is not migrated (tool calls / reasoning / model identity), communicated to the user |
+
+### 4.3 Counter-examples
+| # | Counter-example | Why it fails |
+|---|---|---|
+| **1** | Export as "chat history" | **That's a snapshot, not state** |
+| **2** | Force-fitting tool calls | **No counterpart in the target ⇒ the new session is untrustworthy** |
+| **3** | Manual fixing required after migration | **Not continuity** |
+
+### 4.4 Incident (incident → fix → reusable)
+> **Incident**: a forked session **could see history but could not run** — only the shell was moved; the execution body became an orphan, and the product did not recognize the derivative ⇒ fork failed.
+> **Fix**: **criterion = "product claims it + it can keep running"** (not "can see history"); **do not migrate model identity**.
+> **Reusable**: **"acceptance of a migration is that it can keep running, not that you can see it"**.
+
+### 4.5 What happened after (**result**)
+| Item | Result |
+|---|---|
+| **Cross-product migration** | **Implemented** (`session-tape`, open source, PyPI) |
+| **Real-machine verification** | **Cross-product continuation as a normal session verified** (verified on real machines) |
+| **Same class of incident** | **"shell-only" has not recurred** (after the criterion became "can keep running") |
+
+---
+
+## 5. Recovery
+
+### 5.1 Definition
+The runtime must recover from **failure / corruption / misoperation**, with **history intact after recovery**.
+
+### 5.2 Criteria (MUST + minimal decidable check)
+| # | MUST | Minimal decidable check |
+|---|---|---|
+| **1** | Failure is detectable | Integrity check (seq contiguous / no duplicates / no disorder) |
+| **2** | Recoverable | Session unopenable ⇒ **can be repaired, not only rebuilt** |
+| **3** | Recovery is verifiable | Structure intact + history not lost after recovery (sampling returns to the original text) |
+| **4** | **A recovery action must declare its "scope + reversibility"** | **Display-layer recovery (reversible) vs. model-facing recovery (rewrites data)** — ⛔ no single "recover" button |
+| **5** | **Fail outright rather than silently half-succeed** | A failed recovery must **raise explicitly** |
+| **6** | Derivable | Fork from a point **without destroying the original record** |
+| **7** | **Repeatable** (undo→recover→undo→recover) | Each round **creates a new record; history only grows** |
+| **8** | **Idempotent** (repeat recovery writes nothing; repeat undo is explicitly rejected) | Do it twice; the second must **write nothing / explicitly reject** |
+| **8b** | ⭐ **Counter-example must go red** | Construct a "silent half-success" recovery ⇒ **must report red** |
+
+> **Criterion 4 comes from our own measurement**: **"recovery cannot have just one button"** — display-layer recovery is reversible; model-facing recovery rewrites data, so a standard should require declaring the scope.
+
+### 5.3 Counter-examples
+| # | Counter-example | Why it fails |
+|---|---|---|
+| **1** | Rebuild on error | **That's "start over", not "recover"** |
+| **2** | History lost after recovery | **Recovered an empty shell** |
+| **3** | ⭐ Silent half-success | **Most dangerous** — you think it's fixed, it isn't |
+| **4** | Only one "recover" button | ⭐ **The user does not know whether data will be rewritten** |
+
+### 5.4 Incident (incident → fix → reusable)
+> **Incident**: **concurrent fork sequence-number collision** — two branches took the same derived sequence number / the same new id, and **the later write silently overwrote the earlier**.
+> **Fix**: **two UNIQUE constraints on the derivation ledger** + **post-write self-check, roll back on failure** (measured: after injection, verify FAIL ⇒ automatic rollback, **live session undamaged**).
+> **Reusable**: **"a repair action is the highest-risk write operation"** — ① take a snapshot before changing ② self-check after writing ③ author ≠ verifier.
+
+### 5.5 What happened after (**result**)
+| Item | Result |
+|---|---|
+| **Collision incident** | 2026-11-02, once (history compression on a live session) |
+| **Since** | **No session seq collision through 2026-12-02** (about 30 days after 11-02; a separate measurement found 38 days with 0 occurrences; different windows — the window takes precedence) |
+| **Incident concentration** | **Concentrated in September; no longer concentrated after** (qualitative; not a statistical conclusion) |
+
+---
+
+## 6. Audit
+
+### 6.1 Definition
+The runtime's **behavior and results** must be **independently reviewable**: not "I tested it and it's fine", but "someone else, with the same basis, computes the same number".
+
+### 6.2 Criteria (MUST + minimal decidable check)
+| # | MUST | Minimal decidable check |
+|---|---|---|
+| **1** | **Numbers are recomputable** | **Provide sha + basis + sampling**; others can compute the same value |
+| **2** | Criteria are falsifiable | Explicit counter-examples |
+| **3** | **Author ≠ reviewer** | Independent reviewer (different model / different member) |
+| **4** | Failures are also recorded | ⛔ No silent dropping |
+| **5** | **Version number is a contract, not a label** | **Same number ⇒ same object, mechanically verifiable**; changing only docs / only package content must be detectable |
+| **6** | **One object, one number (ID1)** | The same thing has exactly one number |
+| **7** | **Number is verifiable (ID2)** (declared version ↔ runtime identity digest ↔ artifact recomputation agree) | Disagreement ⇒ **red** |
+| **8** | **Three release gates** (tree / package / **commit message**), each with a **counter-control that must go red** | Run all three; any counter-control not red ⇒ **the gate is empty** |
+| **8b** | ⭐ **Counter-example must go red + recomputable** | **Any of the three (sha / basis / sampling) missing ⇒ criterion fails**; **this document's "three-plus months" does not satisfy "sampling" ⇒ already downgraded to "checkable"** |
+
+> **Criterion 5 comes from our own measurement**: **"version number is a contract, not a label"** — same number must be the same object; changing content without changing the number must be detectable.
+
+### 6.3 Counter-examples
+| # | Counter-example | Why it fails |
+|---|---|---|
+| **1** | "I tested it" with no stated basis | **Not recomputable** |
+| **2** | Ship on self-test green | **Author ≠ reviewer** |
+| **3** | Report only successes | **Selective reporting = untrustworthy** |
+| **4** | Version number is just a label | ⭐ **Same number, different object; nobody can verify** |
+
+### 6.4 Incident (incident → fix → reusable)
+> **Incident**: **three forms of false green** — ① self-tests green but real machine red; ② denominator tampering (counting failures as successes); ③ error messages pointing at the wrong fix.
+> **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-reviewer).
+> **Reusable**: **"verifying yourself does not count as verification"** — must be a non-author, ideally a different model.
+
+### 6.5 What happened after (**result**)
+| Item | Result |
+|---|---|
+| **Independent review** | **Routine** (multi-role) |
+| **Real problems caught** | **Multiple times** (self-tests green but independent review caught real problems is now routine) |
+| **Same class of incident** | **"ship on self-test green" has not recurred** (non-author review required before release) |
+
+---
+
+## 7. Our "result": three-plus months of continuous observation (**not a benchmark**)
+
+> **This is the most persuasive part of the document — not "sampling pass rate", but "running history".**
+
+### 7.1 Uptime
+
+### 7.1b The path that went to zero
+
+| Path | Before | After |
+|---|---|---|
+| **write validation** (one wrong field name → unopenable session) | concentrated in Sep | **since the 2026-09 fix, not observed** |
+| **session seq collision** | once (2026-11-02) | **none in the following 30 days** |
+> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**
+> ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
+
+### 7.2 Incident concentration (**monthly, per our records**)
+| Incident type | Sep | Oct | Nov | Dec (through 12-02) |
+|---|---|---|---|---|
+| **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
+| **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
+
+> ⚠️ **Basis (important)**:
+> | Item | Basis |
+> |---|---|
+> | **"three-plus months"** | **2026-08-30 → 2026-12-02** (both ends inclusive) |
+> | **"N" in the incident table** | ⚠️ **= number of message files that mention the incident** (`grep -l`, per month by filename), **not incident count** — **changes if the keyword or dedup rule changes** |
+> | **"not observed after"** | ⚠️ **the fix date is only known to month granularity** (2026-09) ⇒ **we do not write "N days without recurrence"** |
+> | **"incident concentration"** | ⚠️ **qualitative, no denominator** — **by day / by message volume the conclusion changes** (so not a statistical conclusion) |
+> | **Raw records** | **not published with this document** — but **a redacted excerpt can be provided on request** (partial records at the time, identifying details removed); **records are retained** |
+
+> ⚠️ **Honest disclosure**:
+> ① **"46 in September" is "46 found in a concentrated audit period", not "46 occurrences"** — September was also the most audit-active month, **including pre-existing issues**; **this table cannot distinguish "newly introduced" from "pre-existing discovered"**.
+> ② **What's really strong is not "how many days" but "a high-exposure path going to zero"** — **the same path (write validation / seq collision) went from concentrated in September to zero after October, and the root causes differ** (Nov–Dec "unopenable" was plugin bug / gateway, **not the same path**).
+> ③ **"Session unopenable" still occurred in Nov–Dec, but for different reasons** — **not our seq collision**.
+> ⇒ **We do not claim "zero incidents"; we claim "specific incidents with known root causes do not recur".**
+
+### 7.2b First-hand readings (redacted)
+
+| Item | Reading |
+|---|---|
+| **Recurrence after the fix** | **0 in a 38-day window** (within the observation window; untested is marked untested) |
+| **Injection rollback** | **1 occurrence, zero damage** (verify FAIL ⇒ automatic rollback to the snapshot) |
+| **Position assertion (n-1)** | **all compliant** |
+| **Counter-examples** | **3/3 must go red** (all verified) |
+
+### 7.3 ⚠️ First, be clear: this is "checkable", not "recomputable"
+> ⚠️ **"Not observed again" is a negative assertion** — **negative assertions cannot be recomputed; they can only be checked**.
+> ⇒ **We do not claim "recomputable"; we only claim "checkable"** (**a redacted excerpt can be provided to check whether a given month had such incidents**).
+> ⇒ **This is also why the basis in §7.2 must be pinned down** (counting unit / denominator / window / dedup rule).
+
+### 7.4 How we "validate" (consistent with history)
+| Conventional benchmark | Our way |
+|---|---|
+| Sample N times, recurrence rate X% | **Run continuously for N days; incidents stop occurring** |
+| Control group | **Before/after fix history comparison** |
+| Confidence interval | ⚠️ **We have no confidence interval** (uptime is an observation window, not statistical confidence) |
+
+---
+
+## 7.5 Where the machine-checkable rules come from (**open-source implementations**)
+
+> Several of the machine-checkable rules above **have implementations in our open-source repos** — go read the code:
+
+| Contract | Rule | Open-source implementation |
+|---|---|---|
+| **Discipline** | Default off + allowlist (not listed ⇒ zero I/O) · three hard pre-write checks | [`dsh-retrace`](https://github.com/yamingmou/dsh-retrace) (private capabilities off by default; alerts persisted) |
+| **Log** | seq strictly monotonic + cause classification · dual reading before write | [`dsh-log-contract`](https://github.com/yamingmou/dsh-log-contract) (pre-write validation + offline checkup) |
+| **Recovery** | Repeatable · recovery-scope layering · idempotent | [`dsh-retrace`](https://github.com/yamingmou/dsh-retrace) (repeatable cases + idempotency) |
+| **Audit** | One object one number (ID1) · number verifiable (ID2) · package content digest (ID6) · three release gates | [`dsh-log-contract`](https://github.com/yamingmou/dsh-log-contract) (runtime digest + three gates) |
+| **Continuity** | After migration "product claims it + can keep running" | [`session-tape`](https://github.com/yamingmou/session-tape) (cross-product session migration, PyPI) |
+| **Recovery / derivation** | Fork from a point without destroying the original record | [`session-fork-core`](https://github.com/yamingmou/session-fork-core) (session forking) |
+
+> ⚠️ **Honest note**: **these repos are by the same team, which is not the same as "independent third-party verification"** —
+> they are **reference implementations**, not **external endorsement**. **You can run them and judge for yourself.**
+
+---
+
+## 8. How the five relate
+
+```
+        Discipline
+             │  boundary
+             ▼
+         Log  ──────►  Audit
+             │  fact        │  judgment
+             ▼              ▲
+       Continuity           │
+             │  portable    │
+             ▼              │
+        Recovery ───────────┘
+             │  recoverable
+             ▼
+        (back to running)
+```
+
+- **Discipline** is the **precondition** — without a boundary, the rest is empty
+- **Log** is the **foundation** — the fact layer, input to Audit
+- **Continuity** is the **guarantee** — portable, so you are not locked into one product
+- **Recovery** is the **safety net** — recoverable when it breaks
+- **Audit** is the **calibration** — whether the judgment is right
+
+> ⚠️ **Log vs. Audit overlap but are not merged in this version** — **their failure modes differ** (Log breaks = cannot record; Audit breaks = wrong judgment).
+
+
+---
+
+## 9. Relation to existing work
+
+> ⚠️ **This is a "to-be-verified list", not a "comparison conclusion"** — **we have not read these texts line by line.**
+
+| Existing | What we **guess** it covers | ⚠️ **To verify** |
+|---|---|---|
+| **IETF Agent Audit Trail** (draft) | Log protocol | **Does it already include pre-write validation / hash chain / verifier flow?** (if yes, our Log contract overlaps) |
+| **Microsoft hosted agent runtime contract** | Container requirements | ⚠️ **Does it also cover durable checkpoint / recovery?** |
+| **Cloud vendors' Durable Agent** | Process-level longevity | Does it already cover session-level branching? |
+| **Agentic OS research** | Architecture / scheduling | Is there already work on runtime baselines? |
+
+> **One thing we did verify**: **Microsoft's original text explicitly says "Conversation history: Not managed"** — supporting that "cross-product session continuity" is a gap. The rest is to be verified.
+
+> ⚠️ **To verify**: specific section numbers of the above standards have not been checked one by one (this version marks them "to verify" rather than pretending we have read them fully).
+
+---
+
+## 10. Honest boundaries
+
+| # | Boundary |
+|---|---|
+| **1** | **This is a v0.8 proposal** — definitions and criteria will iterate |
+| **2** | **We are not a standards body** — this is an experience proposal, not a mandatory spec |
+| **3** | ⚠️ **Not covered in this version**: **concurrency consistency** (collision is a concurrency bug; only detection is mentioned under Recovery) · **performance / cost** · **log rotation / retention** · **upgrade compatibility (ABI / format versioning)** |
+| **4** | ⚠️ **Reference implementations bind to our specific products** — but **the contracts themselves are implementation-independent** |
+| **5** | **Numbers carry a cutoff date** (three-plus months = as of 2026-12-02) — **updates with the repo** |
+| **6** | ⚠️ **"Incident concentration" is qualitative, no denominator** — **different denominators yield different conclusions** (per-day / per-message-volume), **so it is not a statistical conclusion** |
+
+---
+
+_License: MIT · This is not a standards proposal — it's a list of pits we fell into._

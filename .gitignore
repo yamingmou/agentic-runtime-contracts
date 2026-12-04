@@ -2,3 +2,4 @@
 node_modules/
 *.log
 *.bak
+push-to-github.sh
