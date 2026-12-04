@@ -7,7 +7,7 @@
 检查 5 项（对应 SKILL.md 判据）:
   1 结构完整性 : seq 从 0 连续 / 无重复 / 无乱序          -> ✅ / 🔴
   2 水位       : 最后一次 usage(cacheRead+input) -> 水位% / 余量 -> ✅ / ⚠️ / 🔴
-  3 可追溯抽样 : 抽 N 条(默认10) 按 seq 定位              -> ✅ / 🔴
+  3 seq 定位一致性: 抽 N 条(默认10) 按 seq 定位            -> ✅ / 🔴
   4 总体判定   : 健康 / 临界 / 危险 / 结构损坏             -> 四档
   5 退出码     : 0=健康 1=临界 2=危险 3=结构损坏(含格式不支持)
 
@@ -211,7 +211,7 @@ def verdict(struct_ok, trace_ok, water):
         reasons.append(f"水位 {level_pct:.2f}% > {CRITICAL_LEVEL_PCT}%")
     if reasons:
         return "临界", EXIT_CRITICAL, " 或 ".join(reasons)
-    return "健康", EXIT_HEALTHY, f"余量 {int(headroom)} ≥ {CRITICAL_HEADROOM} 且 结构完整 且 可追溯"
+    return "健康", EXIT_HEALTHY, f"余量 {int(headroom)} ≥ {CRITICAL_HEADROOM} 且 结构完整 且 seq定位自洽"
 
 
 class _P(argparse.ArgumentParser):
@@ -233,6 +233,13 @@ def main():
     ap.add_argument("--seq-start", type=int, default=0, help="seq 起始值（有些产品从 1 开始），默认 0")
     args = ap.parse_args()
 
+    if args.window is None or args.window <= 0:
+        print("参数错误：--window 必须 > 0（单位 tokens）", file=sys.stderr)
+        sys.exit(64)
+    if args.max_tokens is None or args.max_tokens < 0:
+        print("参数错误：--max-tokens 不能为负", file=sys.stderr)
+        sys.exit(64)
+
     print("== agent-session-health-check (只读) ==")
     print(f"文件: {args.session_file}")
     print(f"配置: window={int(args.window)} maxTokens={int(args.max_tokens)} sample={args.sample}")
@@ -245,7 +252,7 @@ def main():
     print(f"[1] 结构完整性: {'✅' if struct_ok else '🔴'} {struct_detail}")
     if not struct_ok:
         print("[2] 水位: ⏭️  跳过(结构损坏 => 后续水位无意义, 按SKILL停止)")
-        print("[3] 可追溯抽样: ⏭️  跳过(结构损坏)")
+        print("[3] seq 定位一致性: ⏭️  跳过(结构损坏)")
         name, code, why = "结构损坏", EXIT_BROKEN, "先修结构"
         print(f"[4] 总体判定: {name} — {why}")
         print(f"[5] 退出码: {code}")
@@ -259,7 +266,7 @@ def main():
         status, mark, detail = water[0], water[1], water[2]
         print(f"[2] 水位: {mark} {detail}")
 
-    # 检查3 可追溯抽样
+    # 检查3 seq 定位一致性
     trace_ok, trace_detail = check_trace(seqs, max(args.sample, 1))
     print(f"[3] seq 定位一致性: {'✅' if trace_ok else '🔴'} {trace_detail}")
     if trace_ok:

@@ -18,7 +18,7 @@ contributor_type: "community"
 
 - **源**：一个会话日志（append-only 事件流），含用户输入与助手回复。
 - **目标**：另一个产品的会话格式（通常也是 append-only 事件流，但字段名/层级不同）。
-- **环境**：Python 3.10+ 或 Node 18+，标准库即可（不依赖任何产品的 SDK）。
+- **环境**：**Python 3.10+**（本仓库只提供 Python 实现；脚本仅用标准库），标准库即可（不依赖任何产品的 SDK）。
 - **可选**：[`session-tape`](https://github.com/yamingmou/session-tape) —— 一个开源的跨产品会话迁移参考实现（PyPI）。
 
 ## 执行步骤
@@ -87,6 +87,20 @@ python3 scripts/migrate.py verify /tmp/carry.jsonl --source /tmp/session.jsonl
 | **4. 目标产品打开逐条核对** | **需要真的打开目标产品** —— **本 Skill 只能做"中间格式 → 源"的比对**，做不到"目标产品认不认" |
 
 > ⭐ **所以"搬完是不是真会话"的最终验收，必须由人/目标产品做** —— 本 Skill 只能保证"真历史没丢、顺序没乱"。
+
+
+### ⭐ 字段探测契约（**适配你自己的格式要看这个**）
+
+脚本按下面的规则认"真历史"（**不认就导出为空**）：
+
+| 事件类型 | 取文本 |
+|---|---|
+| `user/message` | `data.content` 里 `type=="text"` 的块 |
+| `assistant/message` | `data.message.content` 里 `type=="text"` 的块 |
+
+⚠️ **排除规则**：**事件类型带 `/` 的合成事件**（如 `internal/unfolded-checkpoint`、`team/message`、`tool/call`）**即便有 `role=user` 也不搬** —— 它们不是真历史。
+
+⭐ **你的产品格式不同 ⇒ 要改这两处**（`event_role()` / `extract()`），**或者提 issue 要参数化**。这不是配置能解决的，是代码适配。
 
 ## 输出与边界
 
