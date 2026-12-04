@@ -390,10 +390,28 @@
 | **云厂商 Durable Agent** | **进程级**长期运行 | 它是否已覆盖**会话级**分支/重生？ |
 | **Agentic OS 研究**（IEEE / ACM / 云厂商手册） | **架构 / 调度** | 是否已有"运行时底线"类的工作？ |
 
-> **一个我们已核实的事实**：**Microsoft 的 hosted agent runtime contract 原文明确写 *"Conversation history: Not managed"*** —— **这一条支撑"跨产品会话连续性"是空位**。
+> ⚠️ **更正**：我们此前引用 Microsoft 原文"says 'Conversation history: Not managed'" —— **经核对，当前 Microsoft Learn 页面写的是相反的内容**（会话历史存储且独立于计算状态持久）。**那条引用是错的，已删除**。
 > ⚠️ **其余四条全部待核** —— **对外材料里不能把"待核"写成"结论"。**
 
-## 9. 诚实边界
+## 9. 与现有工作的关系（⚠️ **待核清单 + 已核实更正**）
+
+> ⚠️ **本节原为"待核清单"，现按原文核实了一半** —— 下面是核实结果。
+
+| 已有 | 它到底覆盖什么 | 我们的关系 |
+|---|---|---|
+| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`, 2026-11-21） | ⭐ **已核实：已含** JSON 日志格式、**SHA-256 哈希链**、**pre-execution recording**、`verifier` MUST、deny reason codes、replay protection、external timestamp anchoring | ⚠️ **我们的"日志"契约与它有重叠** —— 我们补的不是格式，是**"运行时怎么落地"**（可执行检查器 + 事故驱动的判据） |
+| **Microsoft hosted agents**（Foundry Agent Service） | ⭐ **已核实：明确写** "Conversation history is stored in Foundry and persists independently of compute state" | ⚠️ **"跨产品会话连续性"不是空位**（它自己有持久化，但**限定在 Foundry 内**）；**我们补的是"跨产品"** |
+| **云厂商 Durable Agent** | ⏳ **待核** | 是否已覆盖**会话级**分支？ |
+| **Agentic OS 研究** | ⏳ **待核** | 是否已有"运行时底线"类工作？ |
+
+> ⚠️ **更正我们此前的说法**：
+> ① 我们曾写 **"IETF 只管日志格式，我们补写入契约"** —— **经核对，草案已含 pre-execution recording / 哈希链 / verifier MUST**，**那句话是错的，已删除**。
+> ② 我们曾引用 Microsoft **"Conversation history: Not managed"** —— **经核对，当前 Microsoft Learn 页面写的是相反的内容**（历史存储且独立于计算状态持久），**那条引用是错的，已删除**。
+> ⭐ **这两条更正本身，就是"审计"契约在本文上的应用** —— **我们自己的引用也被核查过、也出过错、也改了。**
+
+---
+
+## 10. 诚实边界
 
 | # | 边界 |
 |---|---|

@@ -89,7 +89,7 @@ Presented with **two names: our word + something systems people can map onto**.
 | Contract | The pit we fell into (first-hand) | After (result) |
 |---|---|---|
 | **Discipline** | **"A boundary that works at only one entry point is no boundary"** — read path validated, write path not; one wrong field name ⇒ **write succeeds with zero errors, session permanently unopenable** (public package test: 7 variants, 6 bricked) | **Since the 2026-09 fix, not observed through 2026-12-02** |
-| **Log** | **"Immutable" is impossible; what's achievable is "tampering will be detected"** — three criteria: length / identity / content | **After the caliber discipline became routine, "uncached counted as total input" has not recurred** |
+| **Log** | **"Immutable" is impossible; what's achievable is "tampering will be detected"** — three criteria: length / identity / content | **After the basis discipline became routine, "uncached counted as total input" has not recurred** |
 | **Continuity** | **Forked sessions open but cannot run** — only the shell was moved, the execution body became an orphan ⇒ **the product does not recognize the derivative**; fix = L3 "product claims it + it can keep running" | **After the criterion became "can keep running", "shell-only" has not recurred** |
 | **Recovery** | **Concurrent sequence-number collision silently overwrites** — the later write clobbers the earlier; fix = two UNIQUE constraints on the derivation ledger + post-write self-check, roll back on failure | **Since 2026-11-02, no session seq collision for 30 days** |
 | **Audit** | **Three forms of false green** — self-tests green but real machine red / denominator tampering / error message pointing at the wrong fix | **After non-author review became routine, "ship on self-test green" has not recurred** |
@@ -117,7 +117,7 @@ Presented with **two names: our word + something systems people can map onto**.
 | **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
 | **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
 
-> ⚠️ **Caliber (important)**: "N" = **number of message files that mention the incident** (counted by filename per month), **not the number of incidents**.
+> ⚠️ **Basis (important)**: "N" = **number of message files that mention the incident** (counted by filename per month), **not the number of incidents**.
 > September was the most audit-active month; **the 46 include pre-existing issues** (how many were new vs. pre-existing, we did not split out).
 
 > ⚠️ **Honest disclosure**: "session unopenable" still occurred in Nov–Dec, but **for different reasons** (plugin bug / gateway), **not our seq collision**.

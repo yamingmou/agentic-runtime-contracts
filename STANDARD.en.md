@@ -144,7 +144,7 @@ The runtime must have an **append-only record of facts**: what happened, who did
 ### 3.5 What happened after (**result**)
 | Item | Result |
 |---|---|
-| **Caliber discipline** | **Since 2026-11, all water-level / cost readings must state `W + maxTokens + denominator`** |
+| **Basis discipline** | **Since 2026-11, all water-level / cost readings must state `W + maxTokens + denominator`** |
 | **Same class of incident** | **"uncached counted as total input" has not recurred** |
 
 ---
@@ -277,12 +277,15 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ### 7.1 Uptime
 
+> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**
+> ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
+
 ### 7.1b The path that went to zero
 
 | Path | Before | After |
 |---|---|---|
-| **write validation** (one wrong field name → unopenable session) | concentrated in Sep | **since the 2026-09 fix, not observed** |
-| **session seq collision** | once (2026-11-02) | **none in the following 30 days** |
+| **write validation** (one wrong field name → unopenable session; **46 findings in September**) | concentrated in Sep | **since the 2026-09 fix, not observed** |
+| **session seq collision** | **multiple** in Sep; **once (2026-11-02)** | **none after 11-02** |
 > **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**
 > ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
 
@@ -383,12 +386,12 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 | Existing | What we **guess** it covers | ⚠️ **To verify** |
 |---|---|---|
-| **IETF Agent Audit Trail** (draft) | Log protocol | **Does it already include pre-write validation / hash chain / verifier flow?** (if yes, our Log contract overlaps) |
-| **Microsoft hosted agent runtime contract** | Container requirements | ⚠️ **Does it also cover durable checkpoint / recovery?** |
+| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`, 2026-11-21) | ⭐ **Verified: already covers** JSON log format, **SHA-256 hash chaining**, **pre-execution recording**, `verifier` MUST, deny reason codes, replay protection | ⚠️ **Our Log contract overlaps** — what we add is not the format but "how a runtime implements it" (executable checker + incident-driven criteria) |
+| **Microsoft hosted agents** (Foundry Agent Service) | ⭐ **Verified: states** "Conversation history is stored in Foundry and persists independently of compute state" | ⚠️ **"cross-product continuity" is not a gap** (it has persistence, but only inside Foundry); what we add is **cross-product** |
 | **Cloud vendors' Durable Agent** | Process-level longevity | Does it already cover session-level branching? |
 | **Agentic OS research** | Architecture / scheduling | Is there already work on runtime baselines? |
 
-> **One thing we did verify**: **Microsoft's original text explicitly says "Conversation history: Not managed"** — supporting that "cross-product session continuity" is a gap. The rest is to be verified.
+> ⚠️ **Correction**: we previously quoted Microsoft as saying "Conversation history: Not managed" — **on checking, the current Microsoft Learn page says the opposite** (history is stored and persists independently of compute state). **That quotation was wrong and has been removed.**
 
 > ⚠️ **To verify**: specific section numbers of the above standards have not been checked one by one (this version marks them "to verify" rather than pretending we have read them fully).
 
