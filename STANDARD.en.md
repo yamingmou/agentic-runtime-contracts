@@ -259,7 +259,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ### 6.4 Incident (incident → fix → reusable)
 > **Incident**: **three forms of false green** — ① self-tests green but real machine red; ② denominator tampering (counting failures as successes); ③ error messages pointing at the wrong fix.
-> **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-reviewer).
+> **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-checker).
 > **Reusable**: **"verifying yourself does not count as verification"** — must be a non-author, ideally a different model.
 
 ### 6.5 What happened after (**result**)
