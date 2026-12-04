@@ -155,6 +155,19 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 ---
 
+## 参考实现（都在 GitHub，可点进去看）
+
+| 契约 | 开源实现 |
+|---|---|
+| **纪律 / 恢复** | [`dsh-retrace`](https://github.com/yamingmou/dsh-retrace) —— 撤回 / 编辑重发 / 存档点 |
+| **日志 / 审计** | [`dsh-log-contract`](https://github.com/yamingmou/dsh-log-contract) —— 日志契约守护（写前校验 + 离线体检） |
+| **连续性** | [`session-tape`](https://github.com/yamingmou/session-tape) —— 跨产品会话迁移（PyPI） |
+| **恢复 / 派生** | [`session-fork-core`](https://github.com/yamingmou/session-fork-core) —— 会话分支 |
+
+> ⚠️ **这些是同一团队的参考实现，不是第三方独立背书** —— 欢迎自己跑、自己判断。
+
+---
+
 ## 和现有标准的关系
 
 > ⚠️ **这是"待核清单"，不是"对账结论"** —— **我们没有逐条读过原文**。
