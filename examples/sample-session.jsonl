@@ -1,0 +1,16 @@
+{"type": "session/start", "seq": 0, "time": 1735000000000, "data": {"id": "sample-redacted-session"}}
+{"type": "user/message", "seq": 1, "time": 1735000001000, "data": {"content": [{"type": "text", "text": "你好，帮我看看这个会话健康吗"}], "role": "user"}}
+{"type": "step/start", "seq": 2, "time": 1735000002000, "data": {"turn": 0, "step": 0}}
+{"type": "assistant/message", "seq": 3, "time": 1735000003000, "data": {"turn": 0, "step": 0, "message": {"role": "assistant", "content": [{"type": "text", "text": "好的，我先检查结构"}]}, "usage": {"cacheReadTokens": 10000, "inputTokens": 2000}}}
+{"type": "step/end", "seq": 4, "time": 1735000004000, "data": {"turn": 0, "step": 0}}
+{"type": "user/message", "seq": 5, "time": 1735000005000, "data": {"content": [{"type": "text", "text": "继续"}], "role": "user"}}
+{"type": "step/start", "seq": 6, "time": 1735000006000, "data": {"turn": 1, "step": 0}}
+{"type": "assistant/message", "seq": 7, "time": 1735000007000, "data": {"turn": 1, "step": 0, "message": {"role": "assistant", "content": [{"type": "text", "text": "继续检查水位和可追溯性"}]}, "usage": {"cacheReadTokens": 11000, "inputTokens": 2000}}}
+{"type": "step/end", "seq": 8, "time": 1735000008000, "data": {"turn": 1, "step": 0}}
+{"type": "tool/call", "seq": 9, "time": 1735000009000, "data": {"turn": 1, "step": 0, "name": "demo_tool", "arguments": {}}}
+{"type": "tool/result", "seq": 10, "time": 1735000010000, "data": {"turn": 1, "step": 0, "name": "demo_tool", "result": {"ok": true}}}
+{"type": "user/message", "seq": 11, "time": 1735000011000, "data": {"content": [{"type": "text", "text": "最后确认一下"}], "role": "user"}}
+{"type": "step/start", "seq": 12, "time": 1735000012000, "data": {"turn": 2, "step": 0}}
+{"type": "assistant/message", "seq": 13, "time": 1735000013000, "data": {"turn": 2, "step": 0, "message": {"role": "assistant", "content": [{"type": "text", "text": "确认完毕：结构完整、水位健康"}]}, "usage": {"cacheReadTokens": 12000, "inputTokens": 2000}}}
+{"type": "step/end", "seq": 14, "time": 1735000014000, "data": {"turn": 2, "step": 0}}
+{"type": "session/end", "seq": 15, "time": 1735000015000, "data": {}}

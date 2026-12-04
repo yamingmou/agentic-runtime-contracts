@@ -45,7 +45,13 @@ contributor_type: "community"
 ## ⭐ 怎么跑（命令 + 输出）
 
 ```bash
-# 1. 准备：把会话导出成 JSON Lines（每行一个事件，含 seq）
+# ⚠️ 命令在【本 Skill 目录】下执行（scripts/ 是相对路径）
+cd skills/agent-session-health-check
+
+# ⭐ 先跑仓库自带的脱敏样例（验证脚本能跑）
+python3 scripts/check.py ../../examples/sample-session.jsonl
+
+# 1. 准备：把你自己的会话导出成 JSON Lines（每行一个事件，含 seq）
 #    不同产品格式不同 —— 只要每行是 {"seq": N, ...} 就能体检
 zstd -dc session.v4.jsonl.zstd > /tmp/session.jsonl    # 若源是压缩的
 

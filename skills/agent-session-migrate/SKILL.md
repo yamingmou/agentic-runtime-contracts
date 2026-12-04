@@ -48,6 +48,13 @@ contributor_type: "community"
 ## ⭐ 怎么跑（命令 + 输出）
 
 ```bash
+# ⚠️ 命令在【本 Skill 目录】下执行（scripts/ 是相对路径）
+cd skills/agent-session-migrate
+
+# ⭐ 先跑仓库自带的脱敏样例（验证脚本能跑）
+python3 scripts/migrate.py export ../../examples/sample-session.jsonl -o /tmp/demo.jsonl
+python3 scripts/migrate.py verify /tmp/demo.jsonl --source ../../examples/sample-session.jsonl
+
 # 1. 导出"真历史"（只 user + assistant 文本）
 python3 scripts/migrate.py export /tmp/session.jsonl -o /tmp/carry.jsonl
 

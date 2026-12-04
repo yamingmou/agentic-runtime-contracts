@@ -127,6 +127,16 @@
 
 ---
 
+## ⭐ 想马上试试？（可复现入口）
+
+```bash
+cd skills/agent-session-health-check
+python3 scripts/check.py ../../examples/sample-session.jsonl
+```
+> ⭐ **`examples/sample-session.jsonl` 是脱敏样例**（16 行，无任何标识）—— **不依赖真实数据就能验证脚本能跑**。
+
+---
+
 ## 目录
 
 | 路径 | 内容 |
