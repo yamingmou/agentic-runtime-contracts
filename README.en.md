@@ -2,16 +2,16 @@
 
 [中文](README.md) ｜ **English**
 
-> **Who it's for**: OS / systems engineers — you already use `fsck` / `journal` / `SELinux` / WAL. This repo just moves **our own baselines** onto a new object: the agent runtime (**we do NOT pretend these map to industry standard terms**).
-> **What you get**: five contracts + a checkable test for each + our real incidents (not platitudes).
+> **Who it's for**: OS / systems engineers — you already use `fsck` / `journal` / `SELinux` / WAL. This repo just moves **our own baselines** onto a new object: the agent runtime (**we do NOT pretend these map to industry standard terms**).<br>
+> **What you get**: five contracts + a checkable test for each + our real incidents (not platitudes).<br>
 > **What to do now**: ① check your runtime against the five; ② use [`STANDARD.en.md`](STANDARD.en.md) as a checklist; ③ if you disagree, open an issue.
 
 ## What is this
 
-**Five baselines for an agent runtime** — Discipline / Log / Continuity / Recovery / Audit.
+**Five baselines for an agent runtime** — Discipline / Log / Continuity / Recovery / Audit.<br>
 **Each one maps to an incident we actually hit**; each gives criteria, a counter-example, and "what happened after".
 
-> In one line: **Agentic OS can run now. What nobody has systematically written down is what comes after it runs — can you tell when it breaks, can you trust the record, can it survive a product switch.**
+> In one line: **Agentic OS can run now. What nobody has systematically written down is what comes after it runs — can you tell when it breaks, can you trust the record, can it survive a product switch.**<br>
 > This document is our **three-plus months** of answers. Five of them.
 
 **Data as of**: 2026-12-02 (session running continuously for **three-plus months**) · **data updates with the repo**
@@ -20,7 +20,10 @@
 
 ## Why us
 
-> **A handful of sessions**, running for **three-plus months** (2026-08-30 → 2026-12-02) — all five contracts come from **first-hand incident records** of those sessions.
+> **Scale**: **1,365 DSH sessions** (**44 main** + **1,321 subagent**) plus **66 WorkBuddy sessions** (**cross-platform**).<br>
+> **Span**: the longest session covers **106.6 days** (2026-08-18 → 2026-12-03); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
+> **Cross-platform (WorkBuddy, 66 sessions)**: longest **104.9 days** (2026-08-20 → 2026-12-03); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
+> All five contracts come from **first-hand incident records across this whole session cluster** — **not a single-session sample**.
 
 ---
 
@@ -76,10 +79,10 @@ Presented with **two names: our word + something systems people can map onto**.
 
 ## Boundary statement (**we are not a standards body**)
 
-> **This is a "lessons-from-the-trenches" report, not a mandatory spec, and we do not claim universality.**
+> **This is a "lessons-from-the-trenches" report, not a mandatory spec, and we do not claim universality.**<br>
 >
-> Each of the five contracts **maps to an incident we actually hit**; beyond that, we have no evidence and we do not speak.
-> The posture is **"report how we survived"**, not **"teach others how to live"**.
+> Each of the five contracts **maps to an incident we actually hit**; beyond that, we have no evidence and we do not speak.<br>
+> The posture is **"report how we survived"**, not **"teach others how to live"**.<br>
 > If it's useful, take it; if you disagree, we welcome the challenge.
 
 ---
@@ -117,12 +120,12 @@ Presented with **two names: our word + something systems people can map onto**.
 | **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
 | **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
 
-> ⚠️ **Basis (important)**: "N" = **number of message files that mention the incident** (counted by filename per month), **not the number of incidents**.
+> ⚠️ **Basis (important)**: "N" = **number of message files that mention the incident** (counted by filename per month), **not the number of incidents**.<br>
 > September was the most audit-active month; **the 46 include pre-existing issues** (how many were new vs. pre-existing, we did not split out).
 
-> ⚠️ **Honest disclosure**: "session unopenable" still occurred in Nov–Dec, but **for different reasons** (plugin bug / gateway), **not our seq collision**.
-> ⇒ **We do not claim "zero incidents"; we claim "specific incidents with known root causes do not recur".**
-> **"A path went from recurring to zero" is more convincing than "how many days it ran"** — because it is real continuous observation.
+> ⚠️ **Honest disclosure**: "session unopenable" still occurred in Nov–Dec, but **for different reasons** (plugin bug / gateway), **not our seq collision**.<br>
+> ⇒ **We do not claim "zero incidents"; we claim "specific incidents with known root causes do not recur".**<br>
+> **"A path went from recurring to zero" is more convincing than "how many days it ran"** — because it is real continuous observation.<br>
 > **Raw records are not published with this document** — **the numbers here cannot be independently recomputed by a third party** (a boundary we acknowledge).
 
 ---
@@ -133,8 +136,8 @@ Presented with **two names: our word + something systems people can map onto**.
 cd skills/agent-session-health-check
 python3 scripts/check.py ../../examples/sample-session.jsonl
 ```
-> **`examples/sample-session.jsonl`** is a **healthy sample** (16 lines, no real data at all).
-> **`examples/bad-*.jsonl` are 4 bad samples** — **proving "bad sessions are caught"**, not just green-run:
+> **`examples/sample-session.jsonl`** is a **healthy sample** (16 lines, no real data at all).<br>
+> **`examples/bad-*.jsonl` are 4 bad samples** — **proving "bad sessions are caught"**, not just green-run:<br>
 > | Bad sample | Expected |
 > |---|---|
 > | `bad-seq-duplicate.jsonl` | **exit 3** (duplicate seq) |
@@ -179,9 +182,9 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 | **Cloud vendors' Durable Agent** | ⭐ **AWS AgentCore already has session-level fork** | ⚠️ "session branching is a gap" does not hold |
 | **Agentic OS research** (arXiv:2606.21129) | Has runtime behavior baselines, but **no checkpoint/recover/durable** | ⚠️ **still has room** |
 
-> ⚠️ **Corrections of our own errors**:
-> ① "IETF only covers the format" — **wrong** (the draft has pre-execution recording / hash chaining / verifier).
-> ② "Microsoft 'Conversation history: Not managed'" — **real but over-generalised**: it appears only in the Invocations protocol table; hosted agents do persist history.
+> ⚠️ **Corrections of our own errors**:<br>
+> ① "IETF only covers the format" — **wrong** (the draft has pre-execution recording / hash chaining / verifier).<br>
+> ② "Microsoft 'Conversation history: Not managed'" — **real but over-generalised**: it appears only in the Invocations protocol table; hosted agents do persist history.<br>
 > ⭐ **These two corrections are the Audit contract applied to this document — our citations were checked twice, wrong twice, fixed twice.**
 
 ---

@@ -11,7 +11,10 @@
 
 ## One line: why us (**read this first**)
 
-> **A handful of sessions**, running for **three-plus months** (2026-08-30 → 2026-12-02) — all five contracts below come from **first-hand incident records** of those sessions.
+> **Scale**: **1,365 DSH sessions** (**44 main** + **1,321 subagent**) plus **66 WorkBuddy sessions** (**cross-platform**).<br>
+> **Span**: the longest session covers **106.6 days** (2026-08-18 → 2026-12-03); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
+> **Cross-platform (WorkBuddy, 66 sessions)**: longest **104.9 days** (2026-08-20 → 2026-12-03); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
+> All five contracts come from **first-hand incident records across this whole session cluster** — **not a single-session sample**.
 
 ---
 
@@ -27,7 +30,7 @@
 | **Standard clauses** | **Experience checklist** |
 | **Standards seat** | **Proposal seat** |
 
-> **We did not derive these five from an architecture design; we "lived them out" over three-plus months of running.**
+> **We did not derive these five from an architecture design; we "lived them out" over three-plus months of running.**<br>
 > ⇒ **So the "validation" in this document is history, not benchmarking** — **"did it happen again afterwards" is more convincing than "sampling pass rate".**
 
 ---
@@ -46,7 +49,7 @@
 
 ## 1. The five contracts (**we keep our own words — and say so**)
 
-> ⚠️ **These five words are our language, not a map onto industry-standard terms.**
+> ⚠️ **These five words are our language, not a map onto industry-standard terms.**<br>
 > Industry readers may try to map them to `syslog` / `auditd` / `HA` — **those mappings are not accurate**, and we do not pretend they are.
 
 | # | Our word | One line | Our mechanism (maps onto OS concepts) |
@@ -61,11 +64,11 @@
 
 ## Boundary statement: what we are not (**read after the five**)
 
-> **We are not a standards body; this is the proposal seat, not the standards seat.**
+> **We are not a standards body; this is the proposal seat, not the standards seat.**<br>
 >
-> - This is a **"lessons-from-the-trenches report + sedimented experience"**, not a mandatory spec, and we do not claim universality.
-> - Each of the five contracts **maps to an incident we actually hit**; **each comes with "what happened after"** (running results, not benchmarks).
-> - The posture is **"report how we survived"**, not **"teach others how to live"**.
+> - This is a **"lessons-from-the-trenches report + sedimented experience"**, not a mandatory spec, and we do not claim universality.<br>
+> - Each of the five contracts **maps to an incident we actually hit**; **each comes with "what happened after"** (running results, not benchmarks).<br>
+> - The posture is **"report how we survived"**, not **"teach others how to live"**.<br>
 > - If it's useful, take it; if you disagree, we welcome the challenge.
 
 ---
@@ -73,7 +76,7 @@
 ## 2. Discipline
 
 ### 2.1 Definition
-The runtime must have **explicit boundaries**: who can do what, how far, and what happens on violation.
+The runtime must have **explicit boundaries**: who can do what, how far, and what happens on violation.<br>
 **A boundary is not an "allow list"; it is "violations are detectable".**
 
 ### 2.2 Criteria (MUST + minimal decidable check)
@@ -98,8 +101,8 @@ The runtime must have **explicit boundaries**: who can do what, how far, and wha
 | **4** | Probe failure blocks startup | **One plugin's problem takes down the environment** |
 
 ### 2.4 Incident (incident → fix → reusable)
-> **Incident**: the same session log had **two entry points** — the read path enforced event-shape validation (validation function had 3 call sites repo-wide, all on the read side), while **the write path validated nothing** (the only check was "can it be JSON-serialized"). A caller misspelled one field name (`ts` instead of `time`), **the write succeeded with zero errors**, and the session became **permanently unopenable**. Public-package test: **7 variants, 6 bricked**.
-> **Fix**: **bind the boundary to the object, not the entry point** — put validation in the "object layer" shared by all write paths.
+> **Incident**: the same session log had **two entry points** — the read path enforced event-shape validation (validation function had 3 call sites repo-wide, all on the read side), while **the write path validated nothing** (the only check was "can it be JSON-serialized"). A caller misspelled one field name (`ts` instead of `time`), **the write succeeded with zero errors**, and the session became **permanently unopenable**. Public-package test: **7 variants, 6 bricked**.<br>
+> **Fix**: **bind the boundary to the object, not the entry point** — put validation in the "object layer" shared by all write paths.<br>
 > **Reusable**: **"list every write path and confirm each validates"** — one that doesn't, and the boundary does not exist.
 
 ### 2.5 What happened after (**result, not benchmark**)
@@ -114,7 +117,7 @@ The runtime must have **explicit boundaries**: who can do what, how far, and wha
 ## 3. Log
 
 ### 3.1 Definition
-The runtime must have an **append-only record of facts**: what happened, who did it, and the result.
+The runtime must have an **append-only record of facts**: what happened, who did it, and the result.<br>
 **The log is the fact layer; it does not judge.**
 
 ### 3.2 Criteria (MUST + minimal decidable check)
@@ -137,8 +140,8 @@ The runtime must have an **append-only record of facts**: what happened, who did
 | **3** | No shape validation; you find out after corruption | **Once corrupted, permanently corrupted** |
 
 ### 3.4 Incident (incident → fix → reusable)
-> **Incident**: a log field was misused — "uncached portion" was treated as "total input", making **the hit rate exceed 100%**, and the whole round's cost judgment was wrong.
-> **Fix**: **write the field semantics into the docs** ("total = cache-read + uncached"), and **every reading states its basis**.
+> **Incident**: a log field was misused — "uncached portion" was treated as "total input", making **the hit rate exceed 100%**, and the whole round's cost judgment was wrong.<br>
+> **Fix**: **write the field semantics into the docs** ("total = cache-read + uncached"), and **every reading states its basis**.<br>
 > **Reusable**: **"any number that is cited must state its basis"** — any cited number must state its basis (denominator / window / sampling).
 
 ### 3.5 What happened after (**result**)
@@ -174,8 +177,8 @@ The runtime's **session / task state** must be **migratable across versions and 
 | **3** | Manual fixing required after migration | **Not continuity** |
 
 ### 4.4 Incident (incident → fix → reusable)
-> **Incident**: a forked session **could see history but could not run** — only the shell was moved; the execution body became an orphan, and the product did not recognize the derivative ⇒ fork failed.
-> **Fix**: **criterion = "product claims it + it can keep running"** (not "can see history"); **do not migrate model identity**.
+> **Incident**: a forked session **could see history but could not run** — only the shell was moved; the execution body became an orphan, and the product did not recognize the derivative ⇒ fork failed.<br>
+> **Fix**: **criterion = "product claims it + it can keep running"** (not "can see history"); **do not migrate model identity**.<br>
 > **Reusable**: **"acceptance of a migration is that it can keep running, not that you can see it"**.
 
 ### 4.5 What happened after (**result**)
@@ -216,8 +219,8 @@ The runtime must recover from **failure / corruption / misoperation**, with **hi
 | **4** | Only one "recover" button | ⭐ **The user does not know whether data will be rewritten** |
 
 ### 5.4 Incident (incident → fix → reusable)
-> **Incident**: **concurrent fork sequence-number collision** — two branches took the same derived sequence number / the same new id, and **the later write silently overwrote the earlier**.
-> **Fix**: **two UNIQUE constraints on the derivation ledger** + **post-write self-check, roll back on failure** (measured: after injection, verify FAIL ⇒ automatic rollback, **live session undamaged**).
+> **Incident**: **concurrent fork sequence-number collision** — two branches took the same derived sequence number / the same new id, and **the later write silently overwrote the earlier**.<br>
+> **Fix**: **two UNIQUE constraints on the derivation ledger** + **post-write self-check, roll back on failure** (measured: after injection, verify FAIL ⇒ automatic rollback, **live session undamaged**).<br>
 > **Reusable**: **"a repair action is the highest-risk write operation"** — ① take a snapshot before changing ② self-check after writing ③ author ≠ verifier.
 
 ### 5.5 What happened after (**result**)
@@ -258,8 +261,8 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **4** | Version number is just a label | ⭐ **Same number, different object; nobody can verify** |
 
 ### 6.4 Incident (incident → fix → reusable)
-> **Incident**: **three forms of false green** — ① self-tests green but real machine red; ② denominator tampering (counting failures as successes); ③ error messages pointing at the wrong fix.
-> **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-checker).
+> **Incident**: **three forms of false green** — ① self-tests green but real machine red; ② denominator tampering (counting failures as successes); ③ error messages pointing at the wrong fix.<br>
+> **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-checker).<br>
 > **Reusable**: **"verifying yourself does not count as verification"** — must be a non-author, ideally a different model.
 
 ### 6.5 What happened after (**result**)
@@ -277,7 +280,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ### 7.1 Uptime
 
-> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**
+> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**<br>
 > ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
 
 ### 7.1b The path that went to zero
@@ -286,7 +289,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 |---|---|---|
 | **write validation** (one wrong field name → unopenable session; **46 findings in September**) | concentrated in Sep | **since the 2026-09 fix, not observed** |
 | **session seq collision** | **multiple** in Sep; **once (2026-11-02)** | **none after 11-02** |
-> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**
+> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**<br>
 > ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
 
 ### 7.2 Incident concentration (**monthly, per our records**)
@@ -295,7 +298,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
 | **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
 
-> ⚠️ **Basis (important)**:
+> ⚠️ **Basis (important)**:<br>
 > | Item | Basis |
 > |---|---|
 > | **"three-plus months"** | **2026-08-30 → 2026-12-02** (both ends inclusive) |
@@ -304,10 +307,10 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 > | **"incident concentration"** | ⚠️ **qualitative, no denominator** — **by day / by message volume the conclusion changes** (so not a statistical conclusion) |
 > | **Raw records** | **not published with this document** — but **a redacted excerpt can be provided on request** (partial records at the time, identifying details removed); **records are retained** |
 
-> ⚠️ **Honest disclosure**:
-> ① **"46 in September" is "46 found in a concentrated audit period", not "46 occurrences"** — September was also the most audit-active month, **including pre-existing issues**; **this table cannot distinguish "newly introduced" from "pre-existing discovered"**.
-> ② **What's really strong is not "how many days" but "a high-exposure path going to zero"** — **the same path (write validation / seq collision) went from concentrated in September to zero after October, and the root causes differ** (Nov–Dec "unopenable" was plugin bug / gateway, **not the same path**).
-> ③ **"Session unopenable" still occurred in Nov–Dec, but for different reasons** — **not our seq collision**.
+> ⚠️ **Honest disclosure**:<br>
+> ① **"46 in September" is "46 found in a concentrated audit period", not "46 occurrences"** — September was also the most audit-active month, **including pre-existing issues**; **this table cannot distinguish "newly introduced" from "pre-existing discovered"**.<br>
+> ② **What's really strong is not "how many days" but "a high-exposure path going to zero"** — **the same path (write validation / seq collision) went from concentrated in September to zero after October, and the root causes differ** (Nov–Dec "unopenable" was plugin bug / gateway, **not the same path**).<br>
+> ③ **"Session unopenable" still occurred in Nov–Dec, but for different reasons** — **not our seq collision**.<br>
 > ⇒ **We do not claim "zero incidents"; we claim "specific incidents with known root causes do not recur".**
 
 ### 7.2b First-hand readings (redacted)
@@ -320,8 +323,8 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **Counter-examples** | **3/3 must go red** (all verified) |
 
 ### 7.3 ⚠️ First, be clear: this is "checkable", not "recomputable"
-> ⚠️ **"Not observed again" is a negative assertion** — **negative assertions cannot be recomputed; they can only be checked**.
-> ⇒ **We do not claim "recomputable"; we only claim "checkable"** (**a redacted excerpt can be provided to check whether a given month had such incidents**).
+> ⚠️ **"Not observed again" is a negative assertion** — **negative assertions cannot be recomputed; they can only be checked**.<br>
+> ⇒ **We do not claim "recomputable"; we only claim "checkable"** (**a redacted excerpt can be provided to check whether a given month had such incidents**).<br>
 > ⇒ **This is also why the basis in §7.2 must be pinned down** (counting unit / denominator / window / dedup rule).
 
 ### 7.4 How we "validate" (consistent with history)
@@ -346,7 +349,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **Continuity** | After migration "product claims it + can keep running" | [`session-tape`](https://github.com/yamingmou/session-tape) (cross-product session migration, PyPI) |
 | **Recovery / derivation** | Fork from a point without destroying the original record | [`session-fork-core`](https://github.com/yamingmou/session-fork-core) (session forking) |
 
-> ⚠️ **Honest note**: **these repos are by the same team, which is not the same as "independent third-party verification"** —
+> ⚠️ **Honest note**: **these repos are by the same team, which is not the same as "independent third-party verification"** —<br>
 > they are **reference implementations**, not **external endorsement**. **You can run them and judge for yourself.**
 
 ---
@@ -391,10 +394,10 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **Cloud vendors' Durable Agent** | ⭐ **Session-level branching is already covered**: **AWS AgentCore Memory has product-level fork** ("Branches let you fork a session at a chosen event", SDK `fork_conversation`); Azure Durable has persistence + recovery (fork only in training mode) | ⚠️ **"Session-level branching is a gap" does not hold** — the gap narrows to **"a cross-product unified session semantics"** |
 | **Agentic OS research** (arXiv:2606.21129 *AgenticOS*) | ⭐ Has **"runtime behavior baselines"** (security anomaly detection) + audit-log hash chains; **zero hits on checkpoint / recover / durable** | ⚠️ **No "runtime contract baselines" work** — **this one still has room** (⚠️ precise citation to be added) |
 
-> ⚠️ **Correction (second pass)**:
-> ① **IETF**: we wrote "it only covers the log format, we add the write contract" — **wrong**; the draft already has pre-execution recording / hash chaining / verifier MUST.
-> ② **Microsoft**: we quoted **"Conversation history: Not managed"** — **the sentence is real, but we over-generalised it**. It appears **only in the Invocations protocol table** of the contract page; the same page's Responses protocol says "Hydrated automatically…"; the hosted-agents page (2026-11-16) says "Conversation history is stored in Foundry and persists independently of compute state".
-> ⇒ ⭐ **Correct phrasing**: **"Microsoft's Invocations protocol does not manage conversation history, but hosted agents do persist it"** — **we must not say flatly that Microsoft does not manage conversation history**.
+> ⚠️ **Correction (second pass)**:<br>
+> ① **IETF**: we wrote "it only covers the log format, we add the write contract" — **wrong**; the draft already has pre-execution recording / hash chaining / verifier MUST.<br>
+> ② **Microsoft**: we quoted **"Conversation history: Not managed"** — **the sentence is real, but we over-generalised it**. It appears **only in the Invocations protocol table** of the contract page; the same page's Responses protocol says "Hydrated automatically…"; the hosted-agents page (2026-11-16) says "Conversation history is stored in Foundry and persists independently of compute state".<br>
+> ⇒ ⭐ **Correct phrasing**: **"Microsoft's Invocations protocol does not manage conversation history, but hosted agents do persist it"** — **we must not say flatly that Microsoft does not manage conversation history**.<br>
 > ⭐ **These two corrections are themselves the Audit contract applied to this document** — **our own citations were checked twice, were wrong twice, and were fixed twice.**
 
 ---
