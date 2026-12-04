@@ -48,8 +48,14 @@ contributor_type: "community"
 # ⚠️ 命令在【本 Skill 目录】下执行（scripts/ 是相对路径）
 cd skills/agent-session-health-check
 
-# ⭐ 先跑仓库自带的脱敏样例（验证脚本能跑）
+# ⭐ 1a. 先跑仓库自带的【健康】样例（应 exit 0）
 python3 scripts/check.py ../../examples/sample-session.jsonl
+
+# ⭐ 1b. 再跑 4 个【坏样本】（证明"坏会话会被抓到"，不是只会跑绿）
+python3 scripts/check.py ../../examples/bad-seq-duplicate.jsonl   # 应 exit 3（seq 重复）
+python3 scripts/check.py ../../examples/bad-seq-gap.jsonl         # 应 exit 3（seq 缺口）
+python3 scripts/check.py ../../examples/bad-water-critical.jsonl  # 应 exit 2（余量 -36960，危险）
+python3 scripts/check.py ../../examples/bad-not-jsonl.txt         # 应 exit 3（格式不支持）
 
 # 1. 准备：把你自己的会话导出成 JSON Lines（每行一个事件，含 seq）
 #    不同产品格式不同 —— 只要每行是 {"seq": N, ...} 就能体检

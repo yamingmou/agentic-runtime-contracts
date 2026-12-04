@@ -18,13 +18,13 @@
 
 ---
 
-## ⭐ 一句话：凭什么（**先说这个**）
+## 凭什么
 
 > **最初的几条会话**，运行了**三个多月**（2026-08-30 → 2026-12-02）—— 下面五条，全部从这些会话的**一手事故记录**里来。
 
 ---
 
-## ⭐ 三件我们做不到的事（**先说这个**）
+## ⭐ 三件我们做不到的事
 
 | # | 我们做不到的 | 见 |
 |---|---|---|
@@ -133,7 +133,14 @@
 cd skills/agent-session-health-check
 python3 scripts/check.py ../../examples/sample-session.jsonl
 ```
-> ⭐ **`examples/sample-session.jsonl` 是脱敏样例**（16 行，无任何标识）—— **不依赖真实数据就能验证脚本能跑**。
+> **`examples/sample-session.jsonl`** 是脱敏健康样例（16 行，无标识）。
+> **`examples/bad-*.jsonl` 是 4 个坏样本** —— **证明"坏会话会被抓到"**，不是只会跑绿：
+> | 坏样本 | 预期 |
+> |---|---|
+> | `bad-seq-duplicate.jsonl` | **exit 3**（seq 重复） |
+> | `bad-seq-gap.jsonl` | **exit 3**（seq 缺口） |
+> | `bad-water-critical.jsonl` | **exit 2**（余量 -36960，危险） |
+> | `bad-not-jsonl.txt` | **exit 3**（格式不支持） |
 
 ---
 
@@ -141,7 +148,7 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 | 路径 | 内容 |
 |---|---|
-| [`STANDARD.md`](STANDARD.md) | ⭐ **五条契约完整定义**（双名 + 判据 MUST + 反例 + 三段式事故 + OS 对应物） |
+| [`STANDARD.md`](STANDARD.md) | **五条契约完整定义**（双名 + 判据 MUST + 反例 + 三段式事故 + OS 对应物） |
 | [`skills/agent-session-health-check/`](skills/agent-session-health-check/) | **Skill**：Agent 会话健康体检 |
 | [`skills/agent-session-migrate/`](skills/agent-session-migrate/) | **Skill**：Agent 会话迁移 |
 | [`docs/best-practice.md`](docs/best-practice.md) | **最佳实践文章**（事故 → 解法 → 可复用 三段式） |
@@ -161,7 +168,7 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 > **已核实的一条**：**Microsoft 原文明确写 "Conversation history: Not managed"** —— 支撑"跨产品会话连续性"是空位。其余待核。
 
-> ⚠️ **待核**：上述标准的**具体条目号**尚未逐条核对（v0.3 先标"待核"，不假装已读全文）。
+> ⚠️ **待核**：上述标准的**具体条目号**尚未逐条核对（本版先标"待核"，不假装已读全文）。
 
 ---
 

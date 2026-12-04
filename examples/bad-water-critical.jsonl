@@ -1,0 +1,6 @@
+{"type": "user/message", "seq": 0, "data": {"content": [{"type": "text", "text": "hi"}]}}
+{"type": "assistant/message", "seq": 1, "data": {"message": {"content": [{"type": "text", "text": "ok"}]}, "usage": {"cacheReadTokens": 1000000, "inputTokens": 20000}}}
+{"type": "user/message", "seq": 2, "data": {"content": [{"type": "text", "text": "hi"}]}}
+{"type": "assistant/message", "seq": 3, "data": {"message": {"content": [{"type": "text", "text": "ok"}]}, "usage": {"cacheReadTokens": 1000000, "inputTokens": 20000}}}
+{"type": "user/message", "seq": 4, "data": {"content": [{"type": "text", "text": "hi"}]}}
+{"type": "assistant/message", "seq": 5, "data": {"message": {"content": [{"type": "text", "text": "ok"}]}, "usage": {"cacheReadTokens": 1000000, "inputTokens": 20000}}}
