@@ -94,10 +94,16 @@ def event_role(ev):
     """判定事件角色(产品无关): 事件类型前缀 或 role 字段。返回 'user'/'assistant'/None。"""
     etype = ev.get("type")
     if isinstance(etype, str):
-        if etype.startswith("user/"):
-            return "user"
-        if etype.startswith("assistant/"):
-            return "assistant"
+        for role in ROLES:
+            if etype == role or etype.startswith(role + "/") or etype.startswith(role + "_"):
+                return role
+        # 带 "/" 的其它类型(如 internal/unfolded-checkpoint、team/message、tool/call)
+        # 是合成/系统事件, 即便带 role=user 字段也不当"真历史"搬
+        if "/" in etype:
+            return None
+    # role 字段兜底(用于无斜杠的通用类型, 如 {"type":"message","role":"user",...})
+    if ev.get("role") in ROLES:
+        return ev["role"]
     data = ev.get("data")
     if isinstance(data, dict):
         role = data.get("role")
@@ -178,12 +184,14 @@ def do_verify(out_path, src=None):
         entries.append((role, text))
     n_user = sum(1 for r, _ in entries if r == "user")
     n_asst = len(entries) - n_user
-    # 顺序检查(独立): 首条应为 user; 无相邻完全重复
-    if entries and entries[0][0] != "user":
+    # 顺序检查(独立): 首条应为 user
+    # ⚠️ "相邻完全重复"不是完整性判据 —— 真实对话里用户可能连续说两次"继续"、
+    #    系统可能连续插入"消息已撤回"占位 ⇒ 只提示，不判失败（2026-12-03 修正）
+    if not entries:
+        order_bad.append("没有任何条目（空导出）—— 无法判定顺序")
+    elif entries[0][0] != "user":
         order_bad.append(f"首条是 {entries[0][0]} 而非 user")
-    for i in range(1, len(entries)):
-        if entries[i] == entries[i - 1]:
-            order_bad.append(f"第 {i + 1} 条与上一条完全重复")
+    dup_n = sum(1 for i in range(1, len(entries)) if entries[i] == entries[i - 1])
     ok_basic = (bad_role == 0 and empty == 0 and not order_bad and len(entries) == len(rows))
 
     src_note = ""
@@ -215,8 +223,10 @@ def do_verify(out_path, src=None):
     print(f"[1] 条数: {len(entries)} 条 (user {n_user} + assistant {n_asst})")
     print(f"[2] 每条非空: {'✅' if empty == 0 and bad_role == 0 else '🔴'} "
           f"空文本 {empty} 条 · 非法role {bad_role} 条")
+    _dup = locals().get("dup_n", 0)
     print(f"[3] 顺序: {'✅' if not order_bad else '🔴'} " +
-          ("首条=user · 无相邻重复" if not order_bad else "; ".join(order_bad[:3])))
+          ("首条=user" if (entries and not order_bad) else ("; ".join(order_bad[:3]) if order_bad else "空集")) +
+          (f" · ⚠️ 相邻完全相同 {_dup} 对（源数据如此，非错误）" if _dup else ""))
     if src:
         print(f"[4] 源比对(--source): {'✅' if src_ok else '🔴'} {src_note}")
     ok = ok_basic and src_ok

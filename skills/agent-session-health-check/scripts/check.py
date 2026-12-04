@@ -85,8 +85,11 @@ def collect_seqs(events):
     return seqs, no_seq
 
 
-def check_structure(seqs):
-    """检查1: seq 从 0 连续 / 无重复 / 无乱序。"""
+def check_structure(seqs, start=0):
+    """检查1: seq 从 start 连续 / 无重复 / 无乱序。
+
+    start 可由 --seq-start 指定（有些产品 seq 从 1 开始）。
+    """
     values = [s for s, _ in seqs]
     n = len(values)
     seen = set()
@@ -101,10 +104,10 @@ def check_structure(seqs):
             disorder += 1
         prev = s
     expected_max = max(values)
-    missing = expected_max + 1 - len(seen)  # 含"未从0开始"造成的缺口
-    ok = (dup == 0 and disorder == 0 and missing == 0 and values[0] == 0)
+    missing = expected_max + 1 - start - len(seen)  # 按起始值算缺口
+    ok = (dup == 0 and disorder == 0 and missing == 0 and values[0] == start)
     detail = (f"seq {min(values)}..{expected_max} · 共 {n} 条带seq事件 · "
-              f"重复 {dup} · 乱序 {disorder} · 缺口 {missing} · 起始 {values[0]}")
+              f"重复 {dup} · 乱序 {disorder} · 缺口 {missing} · 起始 {values[0]}(期望 {start})")
     return ok, detail
 
 
@@ -168,7 +171,12 @@ def check_water(events, window, max_tokens):
 
 
 def check_trace(seqs, sample_n):
-    """检查3: 抽样按 seq 定位(索引 seq->行号)。"""
+    """检查3: seq 定位一致性(在**同一文件内**建索引再查回)。
+
+    ⚠️ 诚实说明：这不是"从摘要/指针回原文"—— 那需要摘要源或指针源，本脚本只有会话文件。
+    这里只能验证"seq → 行号"映射自洽（重复 seq 是否被正确登记）。
+    真正的"可追溯"（回原文）需要配合摘要/指针源，见 SKILL.md 的边界说明。
+    """
     index = {}
     for s, lineno in seqs:
         index.setdefault(s, lineno)  # 重复 seq 只登记首次
@@ -196,19 +204,33 @@ def verdict(struct_ok, trace_ok, water):
         return "危险", EXIT_DANGER, f"余量 {int(headroom)} < {DANGER_HEADROOM} => 下一条请求可能撞墙"
     if not trace_ok:
         return "临界", EXIT_CRITICAL, "历史断链(抽样回不到原文) => 按SKILL不算健康"
-    if headroom < CRITICAL_HEADROOM or level_pct > CRITICAL_LEVEL_PCT:
-        return "临界", EXIT_CRITICAL, (f"余量 {int(headroom)} < {CRITICAL_HEADROOM} 或 "
-                                       f"水位 {level_pct:.2f}% > {CRITICAL_LEVEL_PCT}%")
+    reasons = []
+    if headroom < CRITICAL_HEADROOM:
+        reasons.append(f"余量 {int(headroom)} < {CRITICAL_HEADROOM}")
+    if level_pct > CRITICAL_LEVEL_PCT:
+        reasons.append(f"水位 {level_pct:.2f}% > {CRITICAL_LEVEL_PCT}%")
+    if reasons:
+        return "临界", EXIT_CRITICAL, " 或 ".join(reasons)
     return "健康", EXIT_HEALTHY, f"余量 {int(headroom)} ≥ {CRITICAL_HEADROOM} 且 结构完整 且 可追溯"
 
 
+class _P(argparse.ArgumentParser):
+    """参数错误 => exit 64（区分于数据判定 0/1/2/3）。"""
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        sys.stderr.write(f"{self.prog}: 参数错误: {message}\n")
+        sys.stderr.write("提示：用法错误退出码=64（数据判定：0健康 1临界 2危险 3结构损坏）\n")
+        sys.exit(64)
+
+
 def main():
-    ap = argparse.ArgumentParser(
+    ap = _P(
         description="只读体检一个会话日志(JSON Lines + seq)。退出码: 0健康 1临界 2危险 3结构损坏/格式不支持。")
     ap.add_argument("session_file", help="会话日志文件(JSON Lines, 每行含 seq)")
     ap.add_argument("--window", type=float, default=1_048_576, help="窗口大小 W (tokens), 默认 1048576")
     ap.add_argument("--max-tokens", type=float, default=65_536, help="该会话配置的 maxTokens, 默认 65536")
-    ap.add_argument("--sample", type=int, default=10, help="可追溯抽样条数, 默认 10")
+    ap.add_argument("--sample", type=int, default=10, help="抽样条数, 默认 10")
+    ap.add_argument("--seq-start", type=int, default=0, help="seq 起始值（有些产品从 1 开始），默认 0")
     args = ap.parse_args()
 
     print("== agent-session-health-check (只读) ==")
@@ -219,7 +241,7 @@ def main():
     seqs, no_seq = collect_seqs(events)
 
     # 检查1 结构完整性
-    struct_ok, struct_detail = check_structure(seqs)
+    struct_ok, struct_detail = check_structure(seqs, start=args.seq_start)
     print(f"[1] 结构完整性: {'✅' if struct_ok else '🔴'} {struct_detail}")
     if not struct_ok:
         print("[2] 水位: ⏭️  跳过(结构损坏 => 后续水位无意义, 按SKILL停止)")
@@ -239,7 +261,10 @@ def main():
 
     # 检查3 可追溯抽样
     trace_ok, trace_detail = check_trace(seqs, max(args.sample, 1))
-    print(f"[3] 可追溯抽样: {'✅' if trace_ok else '🔴'} {trace_detail}")
+    print(f"[3] seq 定位一致性: {'✅' if trace_ok else '🔴'} {trace_detail}")
+    if trace_ok:
+        print("    ⚠️ 注意：这是**同一文件内的 seq→行号**自洽检查，不是\"从摘要回原文\"")
+        print("    真正的可追溯需配合摘要/指针源（见 SKILL.md 边界）")
 
     # 检查4 总体判定 + 检查5 退出码
     name, code, why = verdict(struct_ok, trace_ok, water)
