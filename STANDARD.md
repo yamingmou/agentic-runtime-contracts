@@ -393,21 +393,22 @@
 > ⚠️ **更正**：我们此前引用 Microsoft 原文"says 'Conversation history: Not managed'" —— **经核对，当前 Microsoft Learn 页面写的是相反的内容**（会话历史存储且独立于计算状态持久）。**那条引用是错的，已删除**。
 > ⚠️ **其余四条全部待核** —— **对外材料里不能把"待核"写成"结论"。**
 
-## 9. 与现有工作的关系（⚠️ **待核清单 + 已核实更正**）
+## 9. 与现有工作的关系（**已按原文核实**）
 
-> ⚠️ **本节原为"待核清单"，现按原文核实了一半** —— 下面是核实结果。
+> ⚠️ **本节原来是"待核清单"，现已逐条读过原文** —— 下面是核实结果，**包括对我们自己此前的错误更正**。
 
-| 已有 | 它到底覆盖什么 | 我们的关系 |
+| 已有 | 原文到底覆盖什么（已核实） | 我们的关系 |
 |---|---|---|
-| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`, 2026-11-21） | ⭐ **已核实：已含** JSON 日志格式、**SHA-256 哈希链**、**pre-execution recording**、`verifier` MUST、deny reason codes、replay protection、external timestamp anchoring | ⚠️ **我们的"日志"契约与它有重叠** —— 我们补的不是格式，是**"运行时怎么落地"**（可执行检查器 + 事故驱动的判据） |
-| **Microsoft hosted agents**（Foundry Agent Service） | ⭐ **已核实：明确写** "Conversation history is stored in Foundry and persists independently of compute state" | ⚠️ **"跨产品会话连续性"不是空位**（它自己有持久化，但**限定在 Foundry 内**）；**我们补的是"跨产品"** |
-| **云厂商 Durable Agent** | ⏳ **待核** | 是否已覆盖**会话级**分支？ |
-| **Agentic OS 研究** | ⏳ **待核** | 是否已有"运行时底线"类工作？ |
+| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`，2026-11-21） | ⭐ **三项全含**：① **pre-execution recording**（"record was written BEFORE the action"；高风险动作 "MUST be preceded by a record"）② **SHA-256 哈希链**（`prev_hash` = JCS + SHA-256）③ **verifier 校验流程**（§6.3 verifier MUST 链校验） | ⚠️ **我们的"日志"契约与它重复** —— 我们补的不是格式/协议，是**"运行时怎么落地"**（可执行检查器 + 事故驱动的判据） |
+| **Microsoft hosted agent contract**（`learn.microsoft.com/.../hosted-agent-contract`，2026-11-13） | ⭐ **已覆盖 durable checkpoint / 恢复**："your handler either safely reruns or resumes from a durable checkpoint"（**限制**：前台响应不重跑、Activity 状态不自动恢复） | ⚠️ **"恢复"的差异化变弱** —— 我们补的是**恢复后的历史完整性 + 可派生**，不是 checkpoint 机制本身 |
+| **云厂商 Durable Agent** | ⭐ **会话级分支已被覆盖**：**AWS AgentCore Memory 有产品级 fork**（"Branches let you fork a session at a chosen event"，SDK `fork_conversation`）；Azure Durable 有持久化+恢复（fork 仅训练模式） | ⚠️ **"会话级分支是空位"不成立** —— **空位收窄为"跨产品统一会话语义"**（不是"有没有分支"，是"分支能不能跨产品搬"） |
+| **Agentic OS 研究**（arXiv:2606.21129 *AgenticOS*） | ⭐ **有 "Runtime behavior baselines"**（安全异常检测）+ audit-log hash chains；但 **checkpoint/recover/durable 零命中** | ⚠️ **无"运行时契约底线"类工作** —— **这一条我们仍有空间**（⚠️ 该论文引用待补精确出处） |
 
-> ⚠️ **更正我们此前的说法**：
-> ① 我们曾写 **"IETF 只管日志格式，我们补写入契约"** —— **经核对，草案已含 pre-execution recording / 哈希链 / verifier MUST**，**那句话是错的，已删除**。
-> ② 我们曾引用 Microsoft **"Conversation history: Not managed"** —— **经核对，当前 Microsoft Learn 页面写的是相反的内容**（历史存储且独立于计算状态持久），**那条引用是错的，已删除**。
-> ⭐ **这两条更正本身，就是"审计"契约在本文上的应用** —— **我们自己的引用也被核查过、也出过错、也改了。**
+> ⚠️ **更正（第二版）**：
+> ① **IETF**：我们曾写"只管日志格式，我们补写入契约" —— **错**，草案已含执行前记录 / 哈希链 / verifier MUST。
+> ② **Microsoft**：我们曾引用 **"Conversation history: Not managed"** —— **这句话是真的，但我们把它说宽了**。它**只出现在 contract 页的 Invocations 协议表内**；同页 Responses 协议写 "Hydrated automatically…"；hosted-agents 页（2026-11-16）写 "Conversation history is stored in Foundry and persists independently of compute state"。
+> ⇒ ⭐ **正确说法**：**"Microsoft 的 invocations 协议不管理会话历史，但 hosted agents 有持久化"** —— **不能笼统说"Microsoft 不管会话历史"**。
+> ⭐ **这两次更正本身，就是"审计"契约在本文上的应用** —— **我们自己的引用被核查过两次、出过错两次、改了两次。**
 
 ---
 

@@ -380,20 +380,22 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ---
 
-## 9. Relation to existing work
+## 9. Relation to existing work (**verified against the sources**)
 
-> ⚠️ **This is a "to-be-verified list", not a "comparison conclusion"** — **we have not read these texts line by line.**
+> ⚠️ **This section used to be a "to-be-verified list". We have now read the sources.** Below are the results — **including corrections of our own earlier errors**.
 
-| Existing | What we **guess** it covers | ⚠️ **To verify** |
+| Existing | What it actually covers (verified) | Our relation |
 |---|---|---|
-| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`, 2026-11-21) | ⭐ **Verified: already covers** JSON log format, **SHA-256 hash chaining**, **pre-execution recording**, `verifier` MUST, deny reason codes, replay protection | ⚠️ **Our Log contract overlaps** — what we add is not the format but "how a runtime implements it" (executable checker + incident-driven criteria) |
-| **Microsoft hosted agents** (Foundry Agent Service) | ⭐ **Verified: states** "Conversation history is stored in Foundry and persists independently of compute state" | ⚠️ **"cross-product continuity" is not a gap** (it has persistence, but only inside Foundry); what we add is **cross-product** |
-| **Cloud vendors' Durable Agent** | Process-level longevity | Does it already cover session-level branching? |
-| **Agentic OS research** | Architecture / scheduling | Is there already work on runtime baselines? |
+| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`, 2026-11-21) | ⭐ **All three are present**: ① **pre-execution recording** ("record was written BEFORE the action"; high-risk actions "MUST be preceded by a record") ② **SHA-256 hash chaining** (`prev_hash` = JCS + SHA-256) ③ **verifier flow** (§6.3 verifier MUST chain check) | ⚠️ **Our Log contract overlaps** — what we add is not the format/protocol but **"how a runtime implements it"** (executable checker + incident-driven criteria) |
+| **Microsoft hosted agent contract** (`learn.microsoft.com/.../hosted-agent-contract`, 2026-11-13) | ⭐ **Already covers durable checkpoint / recovery**: "your handler either safely reruns or resumes from a durable checkpoint" (limits: foreground responses are not replayed; Activity state is not restored automatically) | ⚠️ **The "recovery" differentiation is weaker** — we add **history integrity after recovery + derivability**, not the checkpoint mechanism itself |
+| **Cloud vendors' Durable Agent** | ⭐ **Session-level branching is already covered**: **AWS AgentCore Memory has product-level fork** ("Branches let you fork a session at a chosen event", SDK `fork_conversation`); Azure Durable has persistence + recovery (fork only in training mode) | ⚠️ **"Session-level branching is a gap" does not hold** — the gap narrows to **"a cross-product unified session semantics"** |
+| **Agentic OS research** (arXiv:2606.21129 *AgenticOS*) | ⭐ Has **"runtime behavior baselines"** (security anomaly detection) + audit-log hash chains; **zero hits on checkpoint / recover / durable** | ⚠️ **No "runtime contract baselines" work** — **this one still has room** (⚠️ precise citation to be added) |
 
-> ⚠️ **Correction**: we previously quoted Microsoft as saying "Conversation history: Not managed" — **on checking, the current Microsoft Learn page says the opposite** (history is stored and persists independently of compute state). **That quotation was wrong and has been removed.**
-
-> ⚠️ **To verify**: specific section numbers of the above standards have not been checked one by one (this version marks them "to verify" rather than pretending we have read them fully).
+> ⚠️ **Correction (second pass)**:
+> ① **IETF**: we wrote "it only covers the log format, we add the write contract" — **wrong**; the draft already has pre-execution recording / hash chaining / verifier MUST.
+> ② **Microsoft**: we quoted **"Conversation history: Not managed"** — **the sentence is real, but we over-generalised it**. It appears **only in the Invocations protocol table** of the contract page; the same page's Responses protocol says "Hydrated automatically…"; the hosted-agents page (2026-11-16) says "Conversation history is stored in Foundry and persists independently of compute state".
+> ⇒ ⭐ **Correct phrasing**: **"Microsoft's Invocations protocol does not manage conversation history, but hosted agents do persist it"** — **we must not say flatly that Microsoft does not manage conversation history**.
+> ⭐ **These two corrections are themselves the Audit contract applied to this document** — **our own citations were checked twice, were wrong twice, and were fixed twice.**
 
 ---
 

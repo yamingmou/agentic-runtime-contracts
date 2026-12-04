@@ -168,20 +168,21 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 ---
 
-## 和现有标准的关系
+## 和现有工作的关系（**已按原文核实**）
 
-> ⚠️ **这是"待核清单"，不是"对账结论"** —— **我们没有逐条读过原文**。
+> ⚠️ **原来这是"待核清单"，现在逐条读过原文了**。
 
-| 已有 | 我们**猜**它管什么 | ⚠️ **待核** |
+| 已有 | 已核实它覆盖什么 | 我们的关系 |
 |---|---|---|
-| **IETF Agent Audit Trail**（草案） | 日志协议 | **是否已含写入前校验 / 哈希链 / verifier 流程？**（若含，我们这条重复） |
-| **Microsoft hosted agent runtime contract** | 容器要求 | ⚠️ **是否也覆盖 durable checkpoint / 恢复？** |
-| **云厂商 Durable Agent** | 进程级运行 | 是否已覆盖会话级分支？ |
-| **Agentic OS 研究** | 架构 / 调度 | 是否已有运行时底线类工作？ |
+| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`） | ⭐ **pre-execution recording + SHA-256 哈希链 + verifier 校验流程** | ⚠️ **我们的"日志"与它重复** —— 我们补的是"运行时怎么落地" |
+| **Microsoft hosted agent contract** | ⭐ **durable checkpoint / 恢复已覆盖** | ⚠️ "恢复"差异化变弱 |
+| **云厂商 Durable Agent** | ⭐ **AWS AgentCore 已有会话级 fork** | ⚠️ "会话级分支是空位"不成立 |
+| **Agentic OS 研究**（arXiv:2606.21129） | 有 runtime behavior baselines，但**无 checkpoint/recover/durable** | ⚠️ **这条我们仍有空间** |
 
-> **已核实的一条**：**Microsoft 原文明确写 "Conversation history: Not managed"** —— 支撑"跨产品会话连续性"是空位。其余待核。
-
-> ⚠️ **待核**：上述标准的**具体条目号**尚未逐条核对（本版先标"待核"，不假装已读全文）。
+> ⚠️ **更正（我们自己的错误）**：
+> ① "IETF 只管格式" —— **错**（草案已含执行前记录/哈希链/verifier）。
+> ② "Microsoft 'Conversation history: Not managed'" —— **真，但被我们说宽了**：它只在 **Invocations 协议表**内；hosted agents 有持久化。
+> ⭐ **这两次更正本身是"审计"契约的应用 —— 我们的引用被核查两次、错两次、改两次。**
 
 ---
 

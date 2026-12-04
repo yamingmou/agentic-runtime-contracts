@@ -168,20 +168,21 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 ---
 
-## Relation to existing work
+## Relation to existing work (**verified**)
 
-> ⚠️ **This is a "to-be-verified list", not a "comparison conclusion"** — **we have not read these texts line by line.**
+> ⚠️ **This used to be a "to-be-verified list"; the sources have now been read.**
 
-| Existing | What we **guess** it covers | ⚠️ **To verify** |
+| Existing | What it covers (verified) | Our relation |
 |---|---|---|
-| **IETF Agent Audit Trail** (draft) | Log protocol | **Does it already include pre-write validation / hash chain / verifier flow?** (if yes, our Log contract overlaps) |
-| **Microsoft hosted agent runtime contract** | Container requirements | ⚠️ **Does it also cover durable checkpoint / recovery?** |
-| **Cloud vendors' Durable Agent** | Process-level longevity | Does it already cover session-level branching? |
-| **Agentic OS research** | Architecture / scheduling | Is there already work on runtime baselines? |
+| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`) | ⭐ **pre-execution recording + SHA-256 hash chaining + verifier flow** | ⚠️ **Our Log contract overlaps** — we add "how a runtime implements it" |
+| **Microsoft hosted agent contract** | ⭐ **durable checkpoint / recovery already covered** | ⚠️ recovery differentiation is weaker |
+| **Cloud vendors' Durable Agent** | ⭐ **AWS AgentCore already has session-level fork** | ⚠️ "session branching is a gap" does not hold |
+| **Agentic OS research** (arXiv:2606.21129) | Has runtime behavior baselines, but **no checkpoint/recover/durable** | ⚠️ **still has room** |
 
-> **One thing we did verify**: **Microsoft's original text explicitly says "Conversation history: Not managed"** — supporting that "cross-product session continuity" is a gap. The rest is to be verified.
-
-> ⚠️ **To verify**: specific section numbers of the above standards have not been checked one by one (this version marks them "to verify" rather than pretending we have read them fully).
+> ⚠️ **Corrections of our own errors**:
+> ① "IETF only covers the format" — **wrong** (the draft has pre-execution recording / hash chaining / verifier).
+> ② "Microsoft 'Conversation history: Not managed'" — **real but over-generalised**: it appears only in the Invocations protocol table; hosted agents do persist history.
+> ⭐ **These two corrections are the Audit contract applied to this document — our citations were checked twice, wrong twice, fixed twice.**
 
 ---
 
