@@ -1,13 +1,13 @@
 ---
 name: "agent-session-health-check"
-description: "体检一个 Agent 会话（对话）的健康状态：上下文水位与余量、结构完整性（seq 连续/无重复）、历史可追溯性、日志契约。当用户报告会话变慢、上下文丢了、会话打不开、迁移后异常，或需要判断一个长会话还能不能继续用时使用。只读，不修改任何会话。"
+description: "体检一个 Agent 会话（对话）的健康状态：上下文占用率与余量、结构完整性（seq 连续/无重复）、历史可追溯性、日志契约。当用户报告会话变慢、上下文丢了、会话打不开、迁移后异常，或需要判断一个长会话还能不能继续用时使用。只读，不修改任何会话。"
 version: "0.1.0"
 author: "agentic-runtime-contracts"
 contributor: "agentic-runtime-contracts"
 platform: "linux"
 os_support: ["Anolis OS 23", "Linux", "macOS"]
 hardware: ["x86_64", "aarch64"]
-tags: ["Agent 运行时", "会话健康", "上下文水位", "可追溯", "日志契约"]
+tags: ["Agent 运行时", "会话健康", "上下文占用率", "可追溯", "日志契约"]
 suggested_sig: "os-ops"
 contributor_type: "community"
 ---
@@ -27,11 +27,11 @@ contributor_type: "community"
 2. **结构完整性**（最重要，先做）：
    - 读全部事件，收集 `seq`。
    - 检查：**是否从 0 连续、有无重复、有无乱序**。
-   - 判据：`无重复 且 无缺口 且 无乱序` ⇒ 结构完整；**任一不满足 ⇒ 直接判"结构损坏"并停止**（后续水位无意义）。
+   - 判据：`无重复 且 无缺口 且 无乱序` ⇒ 结构完整；**任一不满足 ⇒ 直接判"结构损坏"并停止**（后续占用率无意义）。
 
-3. **上下文水位**（用产品自带的 usage 字段，不自己估算）：
+3. **上下文占用率**（用产品自带的 usage 字段，不自己估算）：
    - 找**最后一次主请求**的 usage：`真 prompt（总）= cacheReadTokens + inputTokens`（注意：`inputTokens` 可能是"未缓存部分"，不是总输入）。
-   - 算 **水位** = 真 prompt / W；**余量** = W − maxTokens − 真 prompt。
+   - 算 **占用率** = 真 prompt / W；**余量** = W − maxTokens − 真 prompt。
    - 注意：**usage 历史不会随治理改写** ⇒ 同时看**历史峰值**和**最后主请求**两个数。
 
 4. **历史可追溯性**（抽样）：
@@ -73,7 +73,7 @@ python3 scripts/check.py /tmp/session.jsonl --seq-start 1
 | 退出码 | 含义 |
 |---|---|
 | **0** | 健康 |
-| **1** | 临界（余量 < 50k 或 水位 > 90%） |
+| **1** | 临界（余量 < 50k 或 占用率 > 90%） |
 | **2** | 危险（余量 < 10k，下一条可能撞墙） |
 | **3** | 结构损坏 / 格式不支持 |
 | **64** | ⚠️ **参数用法错**（不是数据问题） |
@@ -82,7 +82,7 @@ python3 scripts/check.py /tmp/session.jsonl --seq-start 1
 ```
 == agent-session-health-check (只读) ==
 [1] 结构完整性: ✅ seq 0..61173 · 61174 条 · 重复 0 · 乱序 0 · 缺口 0 · 起始 0
-[2] 水位: ✅ 真prompt=508723 (cacheRead+input) · 水位=48.52% · 余量=474317 · 峰值=981546
+[2] 占用率: ✅ 真prompt=508723 (cacheRead+input) · 占用率=48.52% · 余量=474317 · 峰值=981546
 [3] seq 定位一致性: ✅ 抽 10 条 · 按seq定位成功 10 条
     ⚠️ 注意：这是同一文件内的 seq→行号自洽检查，不是"从摘要回原文"
 [4] 总体判定: 健康
@@ -101,7 +101,7 @@ python3 scripts/check.py /tmp/session.jsonl --seq-start 1
 |---|---|
 | **结构损坏** | seq 重复/缺口/乱序 ⇒ **立即停止，先修结构** |
 | **水分危险** | 余量 < 10,000 tokens ⇒ **下一条请求就可能撞墙** |
-| **临界** | 余量 < 50,000 tokens，或 水位 > 90% |
+| **临界** | 余量 < 50,000 tokens，或 占用率 > 90% |
 | **健康** | 余量 ≥ 50,000 且 结构完整 且 可追溯 |
 
 **边界（务必写明）**：

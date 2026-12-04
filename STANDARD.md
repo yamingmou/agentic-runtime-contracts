@@ -150,7 +150,7 @@
 ### 3.5 此后发生了什么（**结果**）
 | 项 | 结果 |
 |---|---|
-| **口径纪律** | **自 2026-11 起，所有水位/成本读数强制带 `W + maxTokens + 分母` 三要素** |
+| **口径纪律** | **自 2026-11 起，所有占用率/成本读数强制带 `W + maxTokens + 分母` 三要素** |
 | **同类事故** | **未再出现"把未缓存当总输入"**（读数必须带口径后，误用会被当场发现） |
 
 ---
@@ -383,38 +383,23 @@
 
 ---
 
-> ⚠️ **本节是"待核清单"，不是"对账结论"。**<br>
-> **我们没有逐条读过这些标准的原文** —— 所以**不声称"它们只管 X，我们补 Y"**（那会被一句原文推翻）。<br>
-> 以下是**我们目前的猜测**，以及**需要核实的问题**：
+## 9. 与现有工作的关系（**已按原文核实 · 对外表述**）
 
-| 已有 | 我们**猜**它管什么 | ⚠️ **需要核的问题** |
+> ⚠️ **本节原来是"待核清单"，现已逐条读过原文** —— 下面是核实结果与**我们的对外表述**。
+> ⭐ **表述口径**：**只写"我们是什么位置 / 我们能做什么 / 我们是什么"** —— ⛔ **不写内部自我评价**（如"差异化变弱""仍有空间"）。
+
+| 已有 | 原文到底覆盖什么（已核实） | ⭐ 我们的位置 · 能做什么 · 是什么 |
 |---|---|---|
-| **IETF Agent Audit Trail**（草案） | 日志的**协议/格式** | **它是否已含"写入前校验 / 哈希链 / verifier 校验流程"？** —— **若已含，我们这条就是重复** |
-| **Microsoft hosted agent runtime contract** | 平台对**容器**的要求 | **它是否也覆盖了 durable checkpoint / 恢复？** —— 若覆盖，**"恢复"的差异化会变弱** |
-| **云厂商 Durable Agent** | **进程级**长期运行 | 它是否已覆盖**会话级**分支/重生？ |
-| **Agentic OS 研究**（IEEE / ACM / 云厂商手册） | **架构 / 调度** | 是否已有"运行时底线"类的工作？ |
+| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`，2026-11-21） | ⭐ **三项全含**：① **pre-execution recording**（"record was written BEFORE the action"；高风险动作 "MUST be preceded by a record"）② **SHA-256 哈希链**（`prev_hash` = JCS + SHA-256）③ **verifier 校验流程**（§6.3 verifier MUST 链校验） | ⭐ **同一层：日志应当记什么**。<br>**它定义协议与格式；我们提供可执行的检查器与判据** —— 把"日志要合规"落成"能跑的命令 + 反例"。<br>**我们是**：协议之上的**实现级检查层**（可跨宿主复用） |
+| **Microsoft hosted agent contract**（`learn.microsoft.com/.../hosted-agent-contract`，2026-11-13） | ⚠️ **durable checkpoint 属【执行层】**："your handler either safely reruns or resumes from a durable checkpoint" —— **这是 handler 不重跑**。<br>⭐ **会话历史明确不由平台管理** —— 能力页原文：**"没有平台管理的聊天历史记录 —— 你可在自己的代码中管理状态"** | ⭐ **不同层：它管执行层的 handler 重试；我们管会话层的历史完整性**。<br>**我们能做**：在**平台不提供会话历史管理**的前提下，给出会话层的一致性、可回溯、可恢复判据。<br>**我们是**：**不依赖平台是否提供 checkpoint** 的会话层契约 |
+| **云厂商 Durable Agent** | ⭐ **会话级分支已有产品实现**：**AWS AgentCore Memory 提供 fork**（"Branches let you fork a session at a chosen event"，SDK `fork_conversation`）；Azure Durable 提供持久化 + 恢复 | ⭐ **同一能力的产品实现 vs 我们的契约层**。<br>**它们做产品内的分支；我们给跨产品可校验的会话语义**（分支是否可搬、迁移后身份是否保持）。<br>**我们是**：**厂商无关**的判据与检查器，不绑定任何一家 SDK |
+| **Agentic OS 研究**（arXiv:2606.21129 *AgenticOS*） | ⭐ **有 "Runtime behavior baselines"**（安全异常检测）+ audit-log hash chains；**checkpoint / recover / durable 未覆盖** | ⭐ **不同关注点：它关注架构与调度、行为基线；我们关注"会话坏了怎么办"**。<br>**我们能做**：给出撤回、恢复、审计的**可执行判据与反例**。<br>**我们是**：**运行时会话层的经验提案**（五条契约 + 检查器），不是架构研究 |
 
-> ⚠️ **更正**：我们此前引用 Microsoft 原文"says 'Conversation history: Not managed'" —— **经核对，当前 Microsoft Learn 页面写的是相反的内容**（会话历史存储且独立于计算状态持久）。**那条引用是错的，已删除**。<br>
-> ⚠️ **其余四条全部待核** —— **对外材料里不能把"待核"写成"结论"。**
+> ⚠️ **更正记录（对我们的引用做过两轮核查）**：
+> ① **IETF**：我们曾写"它只管日志格式，我们补写入契约" —— **错**，草案已含执行前记录 / 哈希链 / verifier MUST。已改。
+> ② **Microsoft**：⚠️ **我们此前"更正"错了** —— 我们曾引用 **"Conversation history: Not managed"**，后来"更正"说"页面写的是相反内容"。**经二次核对：原引用是对的**（能力页明写**"没有平台管理的聊天历史记录 —— 你可在自己的代码中管理状态"**）。**durable checkpoint 属执行层，不等于会话历史恢复。** 原"更正"作废。
+> ⭐ **这两次核查本身，就是本文"审计"契约的应用** —— **我们自己的引用被核查过、出过错、也改过错。**
 
-## 9. 与现有工作的关系（**已按原文核实**）
-
-> ⚠️ **本节原来是"待核清单"，现已逐条读过原文** —— 下面是核实结果，**包括对我们自己此前的错误更正**。
-
-| 已有 | 原文到底覆盖什么（已核实） | 我们的关系 |
-|---|---|---|
-| **IETF Agent Audit Trail**（`draft-sharif-agent-audit-trail-11`，2026-11-21） | ⭐ **三项全含**：① **pre-execution recording**（"record was written BEFORE the action"；高风险动作 "MUST be preceded by a record"）② **SHA-256 哈希链**（`prev_hash` = JCS + SHA-256）③ **verifier 校验流程**（§6.3 verifier MUST 链校验） | ⚠️ **我们的"日志"契约与它重复** —— 我们补的不是格式/协议，是**"运行时怎么落地"**（可执行检查器 + 事故驱动的判据） |
-| **Microsoft hosted agent contract**（`learn.microsoft.com/.../hosted-agent-contract`，2026-11-13） | ⭐ **已覆盖 durable checkpoint / 恢复**："your handler either safely reruns or resumes from a durable checkpoint"（**限制**：前台响应不重跑、Activity 状态不自动恢复） | ⚠️ **"恢复"的差异化变弱** —— 我们补的是**恢复后的历史完整性 + 可派生**，不是 checkpoint 机制本身 |
-| **云厂商 Durable Agent** | ⭐ **会话级分支已被覆盖**：**AWS AgentCore Memory 有产品级 fork**（"Branches let you fork a session at a chosen event"，SDK `fork_conversation`）；Azure Durable 有持久化+恢复（fork 仅训练模式） | ⚠️ **"会话级分支是空位"不成立** —— **空位收窄为"跨产品统一会话语义"**（不是"有没有分支"，是"分支能不能跨产品搬"） |
-| **Agentic OS 研究**（arXiv:2606.21129 *AgenticOS*） | ⭐ **有 "Runtime behavior baselines"**（安全异常检测）+ audit-log hash chains；但 **checkpoint/recover/durable 零命中** | ⚠️ **无"运行时契约底线"类工作** —— **这一条我们仍有空间**（⚠️ 该论文引用待补精确出处） |
-
-> ⚠️ **更正（第二版）**：<br>
-> ① **IETF**：我们曾写"只管日志格式，我们补写入契约" —— **错**，草案已含执行前记录 / 哈希链 / verifier MUST。<br>
-> ② **Microsoft**：我们曾引用 **"Conversation history: Not managed"** —— **这句话是真的，但我们把它说宽了**。它**只出现在 contract 页的 Invocations 协议表内**；同页 Responses 协议写 "Hydrated automatically…"；hosted-agents 页（2026-11-16）写 "Conversation history is stored in Foundry and persists independently of compute state"。<br>
-> ⇒ ⭐ **正确说法**：**"Microsoft 的 invocations 协议不管理会话历史，但 hosted agents 有持久化"** —— **不能笼统说"Microsoft 不管会话历史"**。<br>
-> ⭐ **这两次更正本身，就是"审计"契约在本文上的应用** —— **我们自己的引用被核查过两次、出过错两次、改了两次。**
-
----
 
 ## 10. 诚实边界
 

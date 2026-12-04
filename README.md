@@ -97,7 +97,7 @@
 | **恢复** | **并发撞号静默覆盖** —— 后写的盖先写的；解法 = 派生关系记录两条 UNIQUE + 写入后自校验、不过就回滚 | **自 2026-11-02 起，30 天未再出现会话 seq 撞号** |
 | **审计** | **假绿三形态** —— 自测全绿但真机红 / 分母掺假 / 报错指向错误修法 | **非作者复核常态化后，"自测全绿就发"未再发生** |
 
-> **每条事故的"事故 → 解法 → 可复用"三段式，见 [`STANDARD.md`](STANDARD.md)。**
+> **每条事故的"事故 → 解法 → 可复用"三层结构，见 [`STANDARD.md`](STANDARD.md)。**
 
 ---
 
@@ -151,10 +151,10 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 | 路径 | 内容 |
 |---|---|
-| [`STANDARD.md`](STANDARD.md) | **五条契约完整定义**（双名 + 判据 MUST + 反例 + 三段式事故 + OS 对应物） |
+| [`STANDARD.md`](STANDARD.md) | **五条契约完整定义**（双名 + 判据 MUST + 反例 + 三层结构事故 + OS 对应物） |
 | [`skills/agent-session-health-check/`](skills/agent-session-health-check/) | **Skill**：Agent 会话健康体检 |
 | [`skills/agent-session-migrate/`](skills/agent-session-migrate/) | **Skill**：Agent 会话迁移 |
-| [`docs/best-practice.md`](docs/best-practice.md) | **最佳实践文章**（事故 → 解法 → 可复用 三段式） |
+| [`docs/best-practice.md`](docs/best-practice.md) | **最佳实践文章**（事故 → 解法 → 可复用 三层结构） |
 
 ---
 

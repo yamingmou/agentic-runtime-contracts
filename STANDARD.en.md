@@ -402,24 +402,21 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ---
 
-## 9. Relation to existing work (**verified against the sources**)
+## 9. How this relates to existing work (sources read · **external framing**)
 
-> ⚠️ **This section used to be a "to-be-verified list". We have now read the sources.** Below are the results — **including corrections of our own earlier errors**.
+> ⚠️ **This section used to be a "to-be-verified list". We have now read the sources.**
+> ⭐ **Framing rule**: state **where we stand, what we can do, and what we are** — ⛔ **no internal self-assessment** (no "our differentiation weakens", no "we still have room").
 
-| Existing | What it actually covers (verified) | Our relation |
+| Existing | What it actually covers (verified) | ⭐ Where we stand · what we can do · what we are |
 |---|---|---|
-| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`, 2026-11-21) | ⭐ **All three are present**: ① **pre-execution recording** ("record was written BEFORE the action"; high-risk actions "MUST be preceded by a record") ② **SHA-256 hash chaining** (`prev_hash` = JCS + SHA-256) ③ **verifier flow** (§6.3 verifier MUST chain check) | ⚠️ **Our Log contract overlaps** — what we add is not the format/protocol but **"how a runtime implements it"** (executable checker + incident-driven criteria) |
-| **Microsoft hosted agent contract** (`learn.microsoft.com/.../hosted-agent-contract`, 2026-11-13) | ⭐ **Already covers durable checkpoint / recovery**: "your handler either safely reruns or resumes from a durable checkpoint" (limits: foreground responses are not replayed; Activity state is not restored automatically) | ⚠️ **The "recovery" differentiation is weaker** — we add **history integrity after recovery + derivability**, not the checkpoint mechanism itself |
-| **Cloud vendors' Durable Agent** | ⭐ **Session-level branching is already covered**: **AWS AgentCore Memory has product-level fork** ("Branches let you fork a session at a chosen event", SDK `fork_conversation`); Azure Durable has persistence + recovery (fork only in training mode) | ⚠️ **"Session-level branching is a gap" does not hold** — the gap narrows to **"a cross-product unified session semantics"** |
-| **Agentic OS research** (arXiv:2606.21129 *AgenticOS*) | ⭐ Has **"runtime behavior baselines"** (security anomaly detection) + audit-log hash chains; **zero hits on checkpoint / recover / durable** | ⚠️ **No "runtime contract baselines" work** — **this one still has room** (⚠️ precise citation to be added) |
+| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`, 2026-11-21) | ⭐ **All three present**: ① pre-execution recording ② SHA-256 hash chain (JCS + SHA-256) ③ verifier MUST chain check | ⭐ **Same layer: what a log must record.**<br>**It defines the protocol and format; we provide executable checkers and criteria** — turning "the log must be compliant" into "a command you can run, plus counter-examples".<br>**We are**: an **implementation-level checking layer** above the protocol, reusable across hosts |
+| **Microsoft hosted agent contract** (2026-11-13) | ⚠️ **The durable checkpoint is EXECUTION-layer**: "your handler either safely reruns or resumes from a durable checkpoint" — **it is about not re-running the handler**.<br>⭐ **Session history is explicitly NOT platform-managed** — the capability page states **"no platform-managed chat history; you manage state in your own code"** | ⭐ **Different layer: they handle execution-layer handler retry; we handle session-layer history integrity.**<br>**What we can do**: give session-level criteria for consistency, traceability and recovery **when the platform does not manage session history**.<br>**We are**: a session-layer contract **independent of whether the platform offers a checkpoint** |
+| **Cloud vendors' Durable Agent** | ⭐ **Session-level branching already ships**: **AWS AgentCore Memory offers fork** (`fork_conversation`); Azure Durable offers persistence + recovery | ⭐ **Their product implementation vs our contract layer.**<br>**They branch inside a product; we give cross-product, verifiable session semantics** (can a branch move, does identity survive).<br>**We are**: **vendor-neutral** criteria and checkers, not bound to any SDK |
+| **Agentic OS research** (arXiv:2606.21129 *AgenticOS*) | ⭐ **Has runtime behavior baselines** + audit-log hash chains; **checkpoint / recover / durable not covered** | ⭐ **Different focus: architecture, scheduling and behavior baselines vs "what happens when a session breaks".**<br>**What we can do**: executable criteria and counter-examples for revert, recovery and audit.<br>**We are**: an **experience-based proposal for the session layer of a runtime** (five contracts + checkers), not an architecture study |
 
-> ⚠️ **Correction (second pass)**:<br>
-> ① **IETF**: we wrote "it only covers the log format, we add the write contract" — **wrong**; the draft already has pre-execution recording / hash chaining / verifier MUST.<br>
-> ② **Microsoft**: we quoted **"Conversation history: Not managed"** — **the sentence is real, but we over-generalised it**. It appears **only in the Invocations protocol table** of the contract page; the same page's Responses protocol says "Hydrated automatically…"; the hosted-agents page (2026-11-16) says "Conversation history is stored in Foundry and persists independently of compute state".<br>
-> ⇒ ⭐ **Correct phrasing**: **"Microsoft's Invocations protocol does not manage conversation history, but hosted agents do persist it"** — **we must not say flatly that Microsoft does not manage conversation history**.<br>
-> ⭐ **These two corrections are themselves the Audit contract applied to this document** — **our own citations were checked twice, were wrong twice, and were fixed twice.**
+> ⚠️ **Correction log (our citations were checked twice)**: ① IETF — we once wrote "it only covers log format"; wrong, the draft already includes pre-execution recording / hash chain / verifier. ② Microsoft — ⚠️ **our earlier "correction" was wrong**; the original quote is correct (chat history is not platform-managed; the durable checkpoint is execution-layer). The earlier "correction" is withdrawn.
+> ⭐ **These two checks are themselves the Audit contract applied to this document.**
 
----
 
 ## 10. Honest boundaries
 
