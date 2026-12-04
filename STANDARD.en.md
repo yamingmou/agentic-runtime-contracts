@@ -246,6 +246,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **4** | Failures are also recorded | ⛔ No silent dropping |
 | **5** | **Version number is a contract, not a label** | **Same number ⇒ same object, mechanically verifiable**; changing only docs / only package content must be detectable |
 | **6** | **One object, one number (ID1)** | The same thing has exactly one number |
+| **7** | ⭐ **The verdict must state its own boundary** | **When it says green, say what was checked and what was not**; ⛔ **not only in `--help`** (readers read the verdict, not the help) |
 | **7** | **Number is verifiable (ID2)** (declared version ↔ runtime identity digest ↔ artifact recomputation agree) | Disagreement ⇒ **red** |
 | **8** | **Three release gates** (tree / package / **commit message**), each with a **counter-control that must go red** | Run all three; any counter-control not red ⇒ **the gate is empty** |
 | **8b** | ⭐ **Counter-example must go red + recomputable** | **Any of the three (sha / basis / sampling) missing ⇒ criterion fails**; **this document's "three-plus months" does not satisfy "sampling" ⇒ already downgraded to "checkable"** |
@@ -264,6 +265,24 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 > **Incident**: **three forms of false green** — ① self-tests green but real machine red; ② denominator tampering (counting failures as successes); ③ error messages pointing at the wrong fix.<br>
 > **Fix**: **"can a third party recompute it"** as the sole criterion + **multi-role review** (skeptic / novice user / maintainer / cross-checker).<br>
 > **Reusable**: **"verifying yourself does not count as verification"** — must be a non-author, ideally a different model.
+
+### 6.4b ⭐ A real "green but cannot open" incident (**why criterion 7 exists**)
+
+> **Incident**: a checking tool (57 rules + drift detection + 8/8 behavior probes) reported **"✔ no violations → ✅ PASS (structural green)"** for a log file;
+> **the actual runtime read-back raised `SessionPersistenceCorruptionError` — the session could never be opened again**.
+>
+> **Three forms, one consequence**:
+> | Form | Name | Harm |
+> |---|---|---|
+> | **①** | **False green** (0 violations but bricked) | Makes people trust a file that cannot be opened; **worst use: as a backup acceptance criterion** |
+> | **②** | **Severity mismatch** (caught but graded warning) | Caught, but the semantics say "maybe"; the reality is "cannot open" |
+> | **③** | **Acceptance-set mismatch** (write accepts / tool accepts / read rejects) | The common cause of the two above |
+>
+> ⭐ **Core insight**: **recomputable ≠ correct.**
+> **A criterion can be recomputed, can be all green, and still measure something different from what the user cares about.**
+>
+> ⇒ ⭐ **Hence criterion 7: the boundary of a green must live in the verdict itself** — the tool's `--help` did state the boundary, but `check` ended with "✅ PASS".
+> ⇒ **A boundary written in help is not written.**
 
 ### 6.5 What happened after (**result**)
 | Item | Result |
