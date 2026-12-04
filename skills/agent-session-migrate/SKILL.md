@@ -51,7 +51,7 @@ contributor_type: "community"
 # ⚠️ 命令在【本 Skill 目录】下执行（scripts/ 是相对路径）
 cd skills/agent-session-migrate
 
-# ⭐ 先跑仓库自带的脱敏样例（验证脚本能跑）
+# ⭐ 先跑仓库自带样例（验证脚本能跑）
 python3 scripts/migrate.py export ../../examples/sample-session.jsonl -o /tmp/demo.jsonl
 python3 scripts/migrate.py verify /tmp/demo.jsonl --source ../../examples/sample-session.jsonl
 
