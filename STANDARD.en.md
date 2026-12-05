@@ -4,7 +4,7 @@
 
 > **Agentic OS can run now. But "what makes it trustworthy after it runs" — nobody has systematically written that down.**
 
-**Version**: v0.8 (proposal) · **Data as of**: 2026-12-02 (session running continuously for **three-plus months**) · **License**: MIT
+**Version**: v0.8 (proposal) · **Data as of**: 2026-12-05 (session running continuously for **three-plus months**) · **License**: MIT
 > ⚠️ **Data updates with the repo** — "uptime" and "incident density" are computed as of this document's update date; they are not frozen.
 
 ---
@@ -12,8 +12,8 @@
 ## One line: why us (**read this first**)
 
 > **Scale**: **1,365 DSH sessions** (**44 main** + **1,321 subagent**) plus **66 WorkBuddy sessions** (**cross-platform**).<br>
-> **Span**: the longest session covers **106.6 days** (2026-08-18 → 2026-12-03); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
-> **Cross-platform (WorkBuddy, 66 sessions)**: longest **104.9 days** (2026-08-20 → 2026-12-03); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
+> **Span**: the longest session covers **108.6 days** (2026-08-18 → 2026-12-05); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
+> **Cross-platform (WorkBuddy, 66 sessions)**: longest **106.9 days** (2026-08-20 → 2026-12-05); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
 > All five contracts come from **first-hand incident records across this whole session cluster** — **not a single-session sample**.
 
 ---
@@ -109,7 +109,7 @@ The runtime must have **explicit boundaries**: who can do what, how far, and wha
 | Item | Result |
 |---|---|
 | **Fix date** | 2026-09 (public-package fix) |
-| **Since** | **Running through 2026-12-02 (three-plus months)** |
+| **Since** | **Running through 2026-12-05 (three-plus months)** |
 | **Same class of incident** | **"write with zero errors destroys session" has not recurred** (**per our records**; ⚠️ **not independently recomputable by a third party**) |
 
 ---
@@ -227,7 +227,7 @@ The runtime must recover from **failure / corruption / misoperation**, with **hi
 | Item | Result |
 |---|---|
 | **Collision incident** | 2026-11-02, once (history compression on a live session) |
-| **Since** | **No session seq collision through 2026-12-02** (about 30 days after 11-02; a separate measurement found 38 days with 0 occurrences; different windows — the window takes precedence) |
+| **Since** | **No session seq collision through 2026-12-05** (about 30 days after 11-02; a separate measurement found 38 days with 0 occurrences; different windows — the window takes precedence) |
 | **Incident concentration** | **Concentrated in September; no longer concentrated after** (qualitative; not a statistical conclusion) |
 
 ---
@@ -299,7 +299,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ### 7.1 Uptime
 
-> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**<br>
+> **The session has run continuously from 2026-08-30 to 2026-12-05 (three-plus months)**<br>
 > ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
 
 ### 7.1b The path that went to zero
@@ -308,11 +308,11 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 |---|---|---|
 | **write validation** (one wrong field name → unopenable session; **46 findings in September**) | concentrated in Sep | **since the 2026-09 fix, not observed** |
 | **session seq collision** | **multiple** in Sep; **once (2026-11-02)** | **none after 11-02** |
-> **The session has run continuously from 2026-08-30 to 2026-12-02 (three-plus months)**<br>
+> **The session has run continuously from 2026-08-30 to 2026-12-05 (three-plus months)**<br>
 > ⚠️ **Data updates with this document** (recomputed with the new cutoff next time)
 
 ### 7.2 Incident concentration (**monthly, per our records**)
-| Incident type | Sep | Oct | Nov | Dec (through 12-02) |
+| Incident type | Sep | Oct | Nov | Dec (through 12-05) |
 |---|---|---|---|---|
 | **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
 | **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
@@ -320,7 +320,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 > ⚠️ **Basis (important)**:<br>
 > | Item | Basis |
 > |---|---|
-> | **"three-plus months"** | **2026-08-30 → 2026-12-02** (both ends inclusive) |
+> | **"three-plus months"** | **2026-08-30 → 2026-12-05** (both ends inclusive) |
 > | **"N" in the incident table** | ⚠️ **= number of message files that mention the incident** (`grep -l`, per month by filename), **not incident count** — **changes if the keyword or dedup rule changes** |
 > | **"not observed after"** | ⚠️ **the fix date is only known to month granularity** (2026-09) ⇒ **we do not write "N days without recurrence"** |
 > | **"incident concentration"** | ⚠️ **qualitative, no denominator** — **by day / by message volume the conclusion changes** (so not a statistical conclusion) |
@@ -404,7 +404,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 
 ## 9. How this relates to existing work (sources read · **external framing**)
 
-> ⚠️ **This section used to be a "to-be-verified list". We have now read the sources.**
+> ⚠️ **Every row in this section has been read from the source.**
 > ⭐ **Framing rule**: state **where we stand, what we can do, and what we are** — ⛔ **no internal self-assessment** (no "our differentiation weakens", no "we still have room").
 
 | Existing | What it actually covers (verified) | ⭐ Where we stand · what we can do · what we are |
@@ -426,7 +426,7 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 | **2** | **We are not a standards body** — this is an experience proposal, not a mandatory spec |
 | **3** | ⚠️ **Not covered in this version**: **concurrency consistency** (collision is a concurrency bug; only detection is mentioned under Recovery) · **performance / cost** · **log rotation / retention** · **upgrade compatibility (ABI / format versioning)** |
 | **4** | ⚠️ **Reference implementations bind to our specific products** — but **the contracts themselves are implementation-independent** |
-| **5** | **Numbers carry a cutoff date** (three-plus months = as of 2026-12-02) — **updates with the repo** |
+| **5** | **Numbers carry a cutoff date** (three-plus months = as of 2026-12-05) — **updates with the repo** |
 | **6** | ⚠️ **"Incident concentration" is qualitative, no denominator** — **different denominators yield different conclusions** (per-day / per-message-volume), **so it is not a statistical conclusion** |
 
 ---

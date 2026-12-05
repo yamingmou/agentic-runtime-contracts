@@ -14,15 +14,15 @@
 > In one line: **Agentic OS can run now. What nobody has systematically written down is what comes after it runs — can you tell when it breaks, can you trust the record, can it survive a product switch.**<br>
 > This document is our **three-plus months** of answers. Five of them.
 
-**Data as of**: 2026-12-02 (session running continuously for **three-plus months**) · **data updates with the repo**
+**Data as of**: 2026-12-05 (session running continuously for **three-plus months**) · **data updates with the repo**
 
 ---
 
 ## Why us
 
 > **Scale**: **1,365 DSH sessions** (**44 main** + **1,321 subagent**) plus **66 WorkBuddy sessions** (**cross-platform**).<br>
-> **Span**: the longest session covers **106.6 days** (2026-08-18 → 2026-12-03); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
-> **Cross-platform (WorkBuddy, 66 sessions)**: longest **104.9 days** (2026-08-20 → 2026-12-03); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
+> **Span**: the longest session covers **108.6 days** (2026-08-18 → 2026-12-05); **60 sessions span ≥30 days, 25 span ≥60 days, 7 span ≥90 days**.<br>
+> **Cross-platform (WorkBuddy, 66 sessions)**: longest **106.9 days** (2026-08-20 → 2026-12-05); **7 span ≥30 days, 6 span ≥60 days, 4 span ≥90 days**.<br>
 > All five contracts come from **first-hand incident records across this whole session cluster** — **not a single-session sample**.
 
 ---
@@ -91,7 +91,7 @@ Presented with **two names: our word + something systems people can map onto**.
 
 | Contract | The pit we fell into (first-hand) | After (result) |
 |---|---|---|
-| **Discipline** | **"A boundary that works at only one entry point is no boundary"** — read path validated, write path not; one wrong field name ⇒ **write succeeds with zero errors, session permanently unopenable** (public package test: 7 variants, 6 bricked) | **Since the 2026-09 fix, not observed through 2026-12-02** |
+| **Discipline** | **"A boundary that works at only one entry point is no boundary"** — read path validated, write path not; one wrong field name ⇒ **write succeeds with zero errors, session permanently unopenable** (public package test: 7 variants, 6 bricked) | **Since the 2026-09 fix, not observed through 2026-12-05** |
 | **Log** | **"Immutable" is impossible; what's achievable is "tampering will be detected"** — three criteria: length / identity / content | **After the basis discipline became routine, "uncached counted as total input" has not recurred** |
 | **Continuity** | **Forked sessions open but cannot run** — only the shell was moved, the execution body became an orphan ⇒ **the product does not recognize the derivative**; fix = L3 "product claims it + it can keep running" | **After the criterion became "can keep running", "shell-only" has not recurred** |
 | **Recovery** | **Concurrent sequence-number collision silently overwrites** — the later write clobbers the earlier; fix = two UNIQUE constraints on the derivation ledger + post-write self-check, roll back on failure | **Since 2026-11-02, no session seq collision for 30 days** |
@@ -115,7 +115,7 @@ Presented with **two names: our word + something systems people can map onto**.
 
 ## Three-plus months of continuous observation (**not a benchmark**)
 
-| Incident type | Sep | Oct | Nov | Dec (through 12-02) |
+| Incident type | Sep | Oct | Nov | Dec (through 12-05) |
 |---|---|---|---|---|
 | **Session unopenable / load failure** | **46** | **2** | **3** | **3** |
 | **Session seq collision** | multiple | **0** | **1 (11-02)** | **none after** |
@@ -171,23 +171,19 @@ python3 scripts/check.py ../../examples/sample-session.jsonl
 
 ---
 
-## Relation to existing work (**verified**)
+## Relation to existing work (**sources read · external framing**)
 
-> ⚠️ **This used to be a "to-be-verified list"; the sources have now been read.**
+> ⚠️ **Every row below has been read from the source.** Framing: state **where we stand, what we can do, and what we are** — ⛔ **no internal self-assessment**.
 
-| Existing | What it covers (verified) | Our relation |
+| Existing | What it covers (verified) | ⭐ Where we stand · what we can do · what we are |
 |---|---|---|
-| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`) | ⭐ **pre-execution recording + SHA-256 hash chaining + verifier flow** | ⚠️ **Our Log contract overlaps** — we add "how a runtime implements it" |
-| **Microsoft hosted agent contract** | ⭐ **durable checkpoint / recovery already covered** | ⚠️ recovery differentiation is weaker |
-| **Cloud vendors' Durable Agent** | ⭐ **AWS AgentCore already has session-level fork** | ⚠️ "session branching is a gap" does not hold |
-| **Agentic OS research** (arXiv:2606.21129) | Has runtime behavior baselines, but **no checkpoint/recover/durable** | ⚠️ **still has room** |
+| **IETF Agent Audit Trail** (`draft-sharif-agent-audit-trail-11`) | ⭐ **pre-execution recording + SHA-256 hash chaining + verifier flow** | ⭐ **Same layer: what a log must record.**<br>**It defines the protocol; we provide executable checkers and criteria** — turning "the log must be compliant" into "a command you can run, plus counter-examples".<br>**We are**: an **implementation-level checking layer** above the protocol |
+| **Microsoft hosted agent contract** | ⚠️ **The durable checkpoint is EXECUTION-layer** (handler retry); ⭐ **session history is explicitly NOT platform-managed** — the capability page states **"no platform-managed chat history; you manage state in your own code"** | ⭐ **Different layer: they handle execution-layer retry; we handle session-layer history integrity.**<br>**What we can do**: session-level criteria for consistency, traceability and recovery **when the platform does not manage history**.<br>**We are**: a session-layer contract **independent of whether the platform offers a checkpoint** |
+| **Cloud vendors' Durable Agent** | ⭐ **Session-level branching already ships**: **AWS AgentCore Memory offers fork** (`fork_conversation`); Azure Durable offers persistence + recovery | ⭐ **Their product implementation vs our contract layer.**<br>**They branch inside a product; we give cross-product, verifiable session semantics** (can a branch move, does identity survive).<br>**We are**: **vendor-neutral** criteria and checkers |
+| **Agentic OS research** (arXiv:2606.21129) | ⭐ **Has runtime behavior baselines** + audit-log hash chains; **checkpoint / recover / durable not covered** | ⭐ **Different focus: architecture and scheduling vs "what happens when a session breaks".**<br>**What we can do**: executable criteria and counter-examples for revert, recovery and audit.<br>**We are**: an **experience-based proposal for the session layer**, not an architecture study |
 
-> ⚠️ **Corrections of our own errors**:<br>
-> ① "IETF only covers the format" — **wrong** (the draft has pre-execution recording / hash chaining / verifier).<br>
-> ② "Microsoft 'Conversation history: Not managed'" — **real but over-generalised**: it appears only in the Invocations protocol table; hosted agents do persist history.<br>
-> ⭐ **These two corrections are the Audit contract applied to this document — our citations were checked twice, wrong twice, fixed twice.**
-
----
+> ⚠️ **Correction log (citations checked twice)**: ① IETF — we once wrote "it only covers the format"; wrong, the draft includes pre-execution recording / hash chain / verifier. ② Microsoft — ⚠️ our earlier "correction" was wrong; the original quote is correct, and the durable checkpoint is execution-layer. The earlier "correction" is withdrawn.
+> ⭐ **These two checks are the Audit contract applied to this document.**
 
 ## Not covered in this version
 
