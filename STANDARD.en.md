@@ -131,6 +131,8 @@ The runtime must have an **append-only record of facts**: what happened, who did
 | **6** | **seq strictly monotonic**; if not, provide a **cause classification** (old-cursor-replay / concurrent-writer / format-mix + confidence + decision rule) | ⛔ Reporting only "seq gap" is not enough; the cause is required |
 | **7** | **Dual reading before write** (in-memory lastSeq ↔ file-tail lastSeq) | Mismatch ⇒ **refuse write** |
 | **7b** | ⭐ **Counter-example must go red** | Deliberately corrupt one record ⇒ **must be detected**; if not ⇒ the criterion does not hold |
+| ⭐ **8** | ⭐ **Three-point acceptance chain**: **`write-side ⊆ checker ⊆ read-side`** (**a chain, not equality**) | **Chain checker**: any broken link ⇒ red. **Anything that can be written must be readable** |
+| ⭐ **9** | ⭐ **Criteria must live in every enforcement point**: each criterion must be installed at **all three (write / checker / read)**; ⛔ **installed at only one ⇒ the criterion does not hold** | **Criterion × enforcement-point coverage matrix**: **any empty cell = red** |
 
 ### 3.3 Counter-examples
 | # | Counter-example | Why it fails |
@@ -417,6 +419,24 @@ The runtime's **behavior and results** must be **independently reviewable**: not
 > ⚠️ **Correction log (our citations were checked twice)**: ① IETF — we once wrote "it only covers log format"; wrong, the draft already includes pre-execution recording / hash chain / verifier. ② Microsoft — ⚠️ **our earlier "correction" was wrong**; the original quote is correct (chat history is not platform-managed; the durable checkpoint is execution-layer). The earlier "correction" is withdrawn.
 > ⭐ **These two checks are themselves the Audit contract applied to this document.**
 
+
+## 9.5 ⭐ Coverage declaration (**which part of the object each contract covers**)
+
+> ⭐ **Criterion**: an object has a full lifecycle (before write / after write / before migrate / after migrate); a contract must say which parts it covers. An empty cell means **this contract is not responsible for that part**.
+
+| Contract | Object | Before write | After write | Before migrate | After migrate |
+|---|---|---|---|---|---|
+| **Discipline** | one write | ✅ boundary | — | — | — |
+| **Log** | one write / one file | ✅ write admission | ✅ detectable / auditable | ⚠️ declared | — |
+| **Continuity** | one substrate | — | — | ✅ portable | ✅ lossless verified |
+| **Recovery** | one session | — | ✅ recoverable | — | ✅ intact |
+| **Audit** | all three | — | ✅ recomputable | ✅ recomputable | ✅ recomputable |
+| ⛔ **Context management** | a span of conversation context | — | — | — | — |
+
+> ⛔ **Not covered by this version: context management** (runtime implementation capabilities such as context compaction).
+> ⇒ ⭐ **The five contracts do not include context** — **that is a boundary, not an omission.**
+
+---
 
 ## 10. Honest boundaries
 

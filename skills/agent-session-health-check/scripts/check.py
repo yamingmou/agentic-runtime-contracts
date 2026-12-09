@@ -6,7 +6,7 @@
 
 检查 5 项（对应 SKILL.md 判据）:
   1 结构完整性 : seq 从 0 连续 / 无重复 / 无乱序          -> ✅ / 🔴
-  2 水位       : 最后一次 usage(cacheRead+input) -> 水位% / 余量 -> ✅ / ⚠️ / 🔴
+  2 占用率       : 最后一次 usage(cacheRead+input) -> 占用率% / 余量 -> ✅ / ⚠️ / 🔴
   3 seq 定位一致性: 抽 N 条(默认10) 按 seq 定位            -> ✅ / 🔴
   4 总体判定   : 健康 / 临界 / 危险 / 结构损坏             -> 四档
   5 退出码     : 0=健康 1=临界 2=危险 3=结构损坏(含格式不支持)
@@ -30,7 +30,7 @@ EXIT_BROKEN = 3  # 结构损坏 / 格式不支持 / 文件不可读
 
 CRITICAL_HEADROOM = 50_000   # SKILL: 余量 < 50,000 => 临界
 DANGER_HEADROOM = 10_000     # SKILL: 余量 < 10,000 => 危险
-CRITICAL_LEVEL_PCT = 90.0    # SKILL: 水位 > 90%   => 临界
+CRITICAL_LEVEL_PCT = 90.0    # SKILL: 占用率 > 90%   => 临界
 
 
 def fail(msg):
@@ -139,7 +139,7 @@ def prompt_tokens(usage):
 
 
 def check_water(events, window, max_tokens):
-    """检查2: 水位% / 余量 / 历史峰值。"""
+    """检查2: 占用率% / 余量 / 历史峰值。"""
     last = None      # (prompt, lineno)
     peak = None
     count = 0
@@ -164,7 +164,7 @@ def check_water(events, window, max_tokens):
     else:
         mark = "✅"
     detail = (f"最后usage@行{lineno}: 真prompt={int(prompt)} "
-              f"(cacheRead+input) · 水位={level_pct:.2f}% · 余量={int(headroom)} tokens · "
+              f"(cacheRead+input) · 占用率={level_pct:.2f}% · 余量={int(headroom)} tokens · "
               f"历史峰值={int(peak)} · 共 {count} 条usage")
     status = {"✅": "ok", "⚠️": "critical", "🔴": "danger"}[mark]
     return (status, mark, detail, level_pct, headroom, prompt, peak), detail
@@ -208,7 +208,7 @@ def verdict(struct_ok, trace_ok, water):
     if headroom < CRITICAL_HEADROOM:
         reasons.append(f"余量 {int(headroom)} < {CRITICAL_HEADROOM}")
     if level_pct > CRITICAL_LEVEL_PCT:
-        reasons.append(f"水位 {level_pct:.2f}% > {CRITICAL_LEVEL_PCT}%")
+        reasons.append(f"占用率 {level_pct:.2f}% > {CRITICAL_LEVEL_PCT}%")
     if reasons:
         return "临界", EXIT_CRITICAL, " 或 ".join(reasons)
     return "健康", EXIT_HEALTHY, f"余量 {int(headroom)} ≥ {CRITICAL_HEADROOM} 且 结构完整 且 seq定位自洽"
@@ -251,20 +251,20 @@ def main():
     struct_ok, struct_detail = check_structure(seqs, start=args.seq_start)
     print(f"[1] 结构完整性: {'✅' if struct_ok else '🔴'} {struct_detail}")
     if not struct_ok:
-        print("[2] 水位: ⏭️  跳过(结构损坏 => 后续水位无意义, 按SKILL停止)")
+        print("[2] 占用率: ⏭️  跳过(结构损坏 => 后续占用率无意义, 按SKILL停止)")
         print("[3] seq 定位一致性: ⏭️  跳过(结构损坏)")
         name, code, why = "结构损坏", EXIT_BROKEN, "先修结构"
         print(f"[4] 总体判定: {name} — {why}")
         print(f"[5] 退出码: {code}")
         sys.exit(code)
 
-    # 检查2 水位
+    # 检查2 占用率
     water, water_detail = check_water(events, args.window, args.max_tokens)
     if water is None:
-        print(f"[2] 水位: ⚠️  {water_detail}")
+        print(f"[2] 占用率: ⚠️  {water_detail}")
     else:
         status, mark, detail = water[0], water[1], water[2]
-        print(f"[2] 水位: {mark} {detail}")
+        print(f"[2] 占用率: {mark} {detail}")
 
     # 检查3 seq 定位一致性
     trace_ok, trace_detail = check_trace(seqs, max(args.sample, 1))
