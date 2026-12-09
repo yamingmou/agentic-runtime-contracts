@@ -130,11 +130,21 @@ def iter_usages(events):
 
 
 def prompt_tokens(usage):
-    """真 prompt = cacheReadTokens + inputTokens(缺省按 0)。"""
-    cr = usage.get("cacheReadTokens", 0)
-    inp = usage.get("inputTokens", 0)
-    if not isinstance(cr, (int, float)) or not isinstance(inp, (int, float)):
+    """真 prompt = cacheReadTokens + inputTokens。
+
+    ⚠️ 关键语义（审计要求 2026-12-09）：
+      - **两个键都不存在 / 不是数字 ⇒ 返回 None（"无读数"）**，⛔ **不默认 0**
+      - 只有一个键存在 ⇒ 另一个按 0 计（这是真实的部分读数）
+      - 空 dict（`{}`）或未识别的键名 ⇒ **None**，不得判成"占用率 0% ⇒ 健康"
+    """
+    if not isinstance(usage, dict) or not usage:
         return None
+    has_cr = isinstance(usage.get("cacheReadTokens"), (int, float))
+    has_in = isinstance(usage.get("inputTokens"), (int, float))
+    if not has_cr and not has_in:
+        return None            # 空 / 未识别 ⇒ 无读数
+    cr = usage["cacheReadTokens"] if has_cr else 0
+    inp = usage["inputTokens"] if has_in else 0
     return cr + inp
 
 

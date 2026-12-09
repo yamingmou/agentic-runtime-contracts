@@ -88,7 +88,9 @@ The runtime must have **explicit boundaries**: who can do what, how far, and wha
 | **4** | **Capability-probe failure must "degrade + visibly warn", not throw and block** | Simulate host capability missing ⇒ should degrade and warn, ⛔ not fail to start |
 | **4b** | ⭐ **Counter-example must go red** | Construct a violating call ⇒ **must be rejected and logged**; if not ⇒ the criterion does not hold |
 | **5** | **Default off + allowlist** (not listed ⇒ no action, no session read, zero I/O) | Check default config: with no allowlist, is it **really zero I/O** |
-| **6** | **Three hard pre-write checks** | ① **target must be the current session itself** (no writing to others) ② **must not shadow real user turns** (by role) ③ **write position must be before the last record** (`n-1`, prevents tail misalignment); any violation ⇒ **refuse write + persist an alert** |
+| **6** | ⭐ **Intra-log ordering (seq + time)**; a non-monotonic sequence **must carry a cause classification + confidence + decision rule** | ⛔ Reporting "it went backwards" is not enough |
+| **6a** | **Seq non-monotonicity** causes: `old-cursor-replay` / `concurrent-writer` / `format-mix` | Classified by kind |
+| **6b** | ⭐ **Time non-monotonicity** causes: `clock-skew` and those in 6a<br>⚠️ **Evidence level: constructed samples only, no real incidents** | **Same shape as 6a** (not forbidden, but a cause is required) |
 
 > **Criterion 4 comes from our own measured lesson**: **"fail-loud is an infrastructure obligation, but in a plugin ecosystem it is an incident source"** — two third-party plugins failed to start the whole environment after a host upgrade because of fail-loud behavior.
 

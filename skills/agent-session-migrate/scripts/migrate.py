@@ -136,7 +136,27 @@ def extract(ev, role):
     return ""
 
 
+def _same_path(a, b):
+    """判断两个路径是否指向同一个文件（含软链/别名）。
+
+    ⚠️ 审计要求（2026-12-09）：**迁移写出前必须拒绝"目标 == 源"**，
+       否则 `open(out_path, "w")` 会截断源文件 —— 一旦写到一半失败，源内容就没了。
+    """
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        # 目标可能还不存在 ⇒ 比 realpath（软链已解析）
+        try:
+            return os.path.realpath(a) == os.path.realpath(b)
+        except Exception:
+            return False
+
+
 def do_export(src, out_path):
+    # ⭐ 守卫：目标 == 源（含软链/别名）⇒ 拒绝，避免截断源文件
+    if _same_path(src, out_path):
+        die(f"拒绝: 输出路径与源是同一个文件（{src} == {out_path}）—— 写出会截断源；"
+            f"请换一个不同的输出路径", EXIT_FAIL)
     rows = read_jsonl(src, "源会话")
     entries, skipped_empty, skipped_other = [], 0, 0
     for _, ev in rows:
