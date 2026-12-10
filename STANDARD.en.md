@@ -135,6 +135,7 @@ The runtime must have an **append-only record of facts**: what happened, who did
 | **7b** | ⭐ **Counter-example must go red** | Deliberately corrupt one record ⇒ **must be detected**; if not ⇒ the criterion does not hold |
 | ⭐ **8** | ⭐ **Three-point acceptance chain**: **`write-side ⊆ checker ⊆ read-side`** (**a chain, not equality**) | **Chain checker**: any broken link ⇒ red. **Anything that can be written must be readable** |
 | ⭐ **9** | ⭐ **Criteria must live in every enforcement point**: each criterion must be installed at **all three (write / checker / read)**; ⛔ **installed at only one ⇒ the criterion does not hold** | **Criterion × enforcement-point coverage matrix**: **any empty cell = red** |
+| ⭐ **10** | ⭐ **If write-admission "corrects" the input, it MUST return the corrected events and require callers to write those back** (⛔ never verify-only and hide the correction) | **Criterion**: the checker returns `{ ok, events }`; callers write back `events`; writing back the raw input ⇒ the criterion does not hold |
 
 ### 3.3 Counter-examples
 | # | Counter-example | Why it fails |
