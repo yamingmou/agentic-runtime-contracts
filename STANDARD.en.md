@@ -118,6 +118,21 @@ The runtime must have **explicit boundaries**: who can do what, how far, and wha
 
 ## 3. Log
 
+### ⭐ 3.5 System-injected messages must be able to identify themselves
+
+> **Observed (2026-12-20)**: an injected card was written as `user/message` with `role=user` and **`source.kind="user"`** — indistinguishable from a real user message. The only way to recognise it was a text prefix (`[hotzone-card:`), so hiding it in the UI depends on string matching.
+
+| # | MUST | Minimal check |
+|---|---|---|
+| **A** | ⭐ **A system-injected message MUST carry a distinguishable `source.kind`** (e.g. `"system-injection"` / `"hotzone"`) — ⛔ **never reuse `"user"`** | Read the event: `source.kind` is not `"user"` |
+| **B** | `role` may stay `user` (it still counts in the model's prompt) | — |
+| **C** | ⭐ **The presentation layer hides by `source.kind`, not by a text prefix** | Change the prefix ⇒ still hidden |
+| **D** | **Injected content MUST be auditable** (logged; at least `{cardId, turnRange, sha16}`) | Find that injection by id |
+
+> ⚠️ **Basis**: "a system message is not something the user said" — **recognising identity by string content hides identity in the content; the contract wants it in `source`**.
+
+
+
 ### 3.1 Definition
 The runtime must have an **append-only record of facts**: what happened, who did it, and the result.<br>
 **The log is the fact layer; it does not judge.**
